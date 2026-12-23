@@ -1,0 +1,28 @@
+# AI Interview OS 🚀
+
+**Your personal interview coach — resume + JD in, interview-ready out.**
+Built by [Amna Khan](https://github.com/AmnaKhan1323) · [LinkedIn](https://www.linkedin.com/in/amna-khan-38843b204) · [Portfolio](https://amnakhan1323.github.io/Portfolio/)
+
+## What it does (100% free, no sign-up)
+1. **Resume + JD Analyzer** — skill match %, matched skills, exact gaps to learn next
+2. **Mock Interview** — questions generated from *your* JD skills, listen (text-to-speech), speak your answer (speech recognition), instant score /100 with coaching tips
+3. **Coding Round** — live JavaScript runner in the browser
+4. **System Design Builder** — pick architecture components, get scored
+5. **RAG Knowledge Search** — grounded answers from a curated interview knowledge base
+6. **Progress History** — saved on-device, no account needed
+
+## 2027 skills used in this project
+JavaScript · TypeScript · React · Next.js · Node.js APIs · GraphQL (`/api/graphql`) · Python · FastAPI microservice (`services/fastapi-agent`) · PostgreSQL + Redis (docker-compose) · Microservices · Kafka event design (`services/kafka-events.md`) · Docker · Kubernetes (`infra/k8s`) · AWS-ready Terraform (`infra/terraform`, live demo on free Vercel) · RAG + vector-search design (`/api/rag`) · LangChain/LangGraph agent graph (`agent_graph.py`) · MCP tools (`services/mcp-server`) · System Design · CI/CD (GitHub Actions)
+
+> Honest architecture note: the live free demo runs the full product on Vercel with a deterministic scoring/RAG engine (works with zero API keys, zero cost). The FastAPI/LangGraph/MCP/Kafka/K8s/AWS pieces are production-ready services & manifests in this repo for scaling beyond the free tier.
+
+## Run locally
+```bash
+npm install && npm run dev   # http://localhost:3000
+docker compose up            # web + FastAPI agent + Postgres + Redis
+```
+
+## API
+- `POST /api/interview` — `{resume, jd, role, company}` → match, gaps, questions · `{action:"score", question, answer}` → score + tips
+- `POST /api/graphql` — `{ "query": "{ skills }" }`
+- `GET /api/rag?q=kafka` · `GET /api/health`
