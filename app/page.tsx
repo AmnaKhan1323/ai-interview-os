@@ -9,12 +9,12 @@ export default function Home(){
  const [code,setCode]=useState("function twoSum(nums,target){const m=new Map();for(let i=0;i<nums.length;i++){const need=target-nums[i];if(m.has(need))return[m.get(need),i];m.set(nums[i],i);}return[];}\nconsole.log(twoSum([2,7,11,15],9));");
  const [out,setOut]=useState("");const [picked,setPicked]=useState<string[]>([]);const [ragQ,setRagQ]=useState("How does RAG work?");const [rag,setRag]=useState<any>(null);const [history,setHistory]=useState<any[]>([]);
  useEffect(()=>{try{setHistory(JSON.parse(localStorage.getItem("aios-history")||"[]"))}catch{}},[]);
- async function analyze(){const r=await fetch("/api/interview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({resume,jd,role,company})});const d=await r.json();setData(d);setQi(0);setFeedback(null);}
+ async function analyze(){try{const r=await fetch("/api/interview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({resume,jd,role,company})});const d=await r.json();setData(d);setQi(0);setFeedback(null);}catch{alert("Something went wrong. Please try again.");}}
  async function evaluate(){const q=data?.questions?.[qi]||"Tell me about yourself";const r=await fetch("/api/interview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"score",answer,question:q})});const d=await r.json();setFeedback(d);const h=[{date:new Date().toLocaleString(),score:d.score,role,company},...history].slice(0,8);setHistory(h);localStorage.setItem("aios-history",JSON.stringify(h));}
  function runCode(){const logs:string[]=[];const fake={log:(...a:any[])=>logs.push(a.map(x=>JSON.stringify(x)).join(" "))};try{new Function("console",code)(fake);setOut(logs.join("\n")||"Ran with no output. Expected [0,1] for sample.");}catch(e:any){setOut("Error: "+e.message);}}
  function speak(){const q=data?.questions?.[qi];if(q&&"speechSynthesis" in window)speechSynthesis.speak(new SpeechSynthesisUtterance(q));}
  function listen(){const SR=(window as any).SpeechRecognition||(window as any).webkitSpeechRecognition;if(!SR){alert("Voice input not supported in this browser. Type your answer.");return;}const r=new SR();r.lang="en-IN";r.onresult=(e:any)=>setAnswer(e.results[0][0].transcript);r.start();}
- async function searchRag(){const r=await fetch("/api/rag?q="+encodeURIComponent(ragQ));setRag(await r.json());}
+ async function searchRag(){try{const r=await fetch("/api/rag?q="+encodeURIComponent(ragQ));setRag(await r.json());}catch{setRag({results:[]});}}
  async function gql(){const r=await fetch("/api/graphql",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:"{ skills }"})});alert(JSON.stringify(await r.json()).slice(0,500));}
  const designScore=Math.round(picked.length/COMPONENTS.length*100);
  return <main>
@@ -58,7 +58,7 @@ export default function Home(){
    </div>
 
    <div className="card"><h2>5) RAG Knowledge Search</h2><input value={ragQ} onChange={e=>setRagQ(e.target.value)}/><button onClick={searchRag}>Search Knowledge</button>
-    {rag&&rag.results.map((r:any)=><div key={r.title}><h3>{r.title}</h3><p className="muted">{r.text}</p></div>)}
+    {rag&&(rag.results.length?rag.results.map((r:any)=><div key={r.title}><h3>{r.title}</h3><p className="muted">{r.text}</p></div>):<p className="muted">No match found. Try: RAG, Kafka, GraphQL, LangGraph, system design.</p>)}
    </div>
 
    <div className="card"><h2>6) Your Progress</h2>{history.length?history.map((h,i)=><p key={i}>{h.date} — {h.role} @ {h.company}: <b>{h.score}/100</b></p>):<p className="muted">No scored answers yet. Your history saves on this device, free.</p>}
