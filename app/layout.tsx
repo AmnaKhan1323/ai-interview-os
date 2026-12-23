@@ -1,2 +1,2 @@
-import "./globals.css";export const metadata={title:"AI Interview OS — by Amna Khan",description:"Free AI interview coach: resume + JD analysis, mock interview, coding, system design, voice feedback.",icons:{icon:"/favicon.svg"}};
+import "./globals.css";export const metadata={title:"AI Interview OS — Structured Hiring Platform",description:"Autonomous structured interviews for 18 tech roles: custom company loops, FAANG-hard DSA and system design, rubric scoring, pass/fail gates and decision packets.",icons:{icon:"/favicon.svg"}};
 export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en"><body>{children}</body></html>;}
