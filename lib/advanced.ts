@@ -33,7 +33,7 @@ export function scoreDimensions(answer:string,question:string,base:number){
  const words=answer.trim().split(/\s+/).filter(Boolean).length;
  const fillers=(answer.match(/\b(um+|uh+|like|basically|actually|you know)\b/gi)||[]).length;
  const metrics=(answer.match(/\d+(\.\d+)?\s*(%|x|ms|s|users|countries|hours|days)?/gi)||[]).length;
- const clamp=(n:number)=>Math.max(0,Math.min(100,Math.round(n)));
+ const clamp=(n:number)=>Math.max(0,Math.min(100,Math.round(n)));if(words===0)return {clarity:0,depth:0,proof:0,structure:0,relevance:0,communication:0,fillers:0,metrics:0,followUp:"Answer first, then the interviewer follow-up appears here.",idealOutline:["Hook: one-line result first.","Problem + constraints (scale, deadline, users).","Your approach + one trade-off you rejected.","Proof: metric before → after.","Lesson + how it applies to this role."]};
  return {clarity:clamp(base+(words>60?5:-15)-fillers*3),depth:clamp(base+(words>120?8:words>60?0:-20)),proof:clamp(metrics>=2?92:metrics===1?70:35),structure:clamp(/first|then|because|trade|result|finally/i.test(answer)?88:45),relevance:clamp(base+5),communication:clamp(90-fillers*6-(words>260?15:0)),fillers,metrics,
   followUp:"Follow-up an interviewer would ask: What was the hardest trade-off, what metric moved, and what would you do differently at 10x scale?",
   idealOutline:["Hook: one-line result first.","Problem + constraints (scale, deadline, users).","Your approach + one trade-off you rejected.","Proof: metric before → after.","Lesson + how it applies to this role."]};

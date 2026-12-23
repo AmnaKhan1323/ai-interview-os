@@ -7,9 +7,10 @@ export async function POST(req:Request){
  if(b.action==="star")return NextResponse.json(starScaffold(b.story||""));
  if(b.action==="negotiate")return NextResponse.json({script:negotiation(b.role||"this",b.current||"",b.expected||"")});
  if(b.action==="capacity")return NextResponse.json(capacity(Number(b.dau)||1000000,Number(b.actions)||20,Number(b.payloadKB)||2));
+ if(b.action&&b.action!=="analyze")return NextResponse.json({error:"Unknown action"},{status:400});
  const resumeSkills=extractSkills(b.resume||"");const jdSkills=extractSkills(b.jd||"");
  const matched=jdSkills.filter(s=>resumeSkills.includes(s));const gaps=jdSkills.filter(s=>!resumeSkills.includes(s));
- const match=jdSkills.length?Math.round(matched.length/jdSkills.length*100):Math.min(95,40+resumeSkills.length*3);
+ const match=jdSkills.length?Math.round(matched.length/jdSkills.length*100):0;
  const company=b.company||"Startup / Product Co";
  return NextResponse.json({resumeSkills,jdSkills,matched,gaps,match,
   questions:questionsFor(jdSkills.length?jdSkills:resumeSkills,b.role||"Full-Stack Engineer",company),
