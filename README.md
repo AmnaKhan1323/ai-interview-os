@@ -27,3 +27,5 @@ docker compose up            # web + FastAPI agent + Postgres + Redis
 - `POST /api/interview` — `{resume, jd, role, company}` → match, gaps, questions · `{action:"score", question, answer}` → score + tips
 - `POST /api/graphql` — `{ "query": "{ skills }" }`
 - `GET /api/rag?q=kafka` · `GET /api/health`
+## Every tech role, full interview loop
+Frontend, Backend, Full-Stack, AI Engineer, ML Engineer, Data Scientist, Data Engineer, Data Analyst, DevOps/SRE, QA/SDET, Mobile, Security, Cloud Architect, Product Manager, UI/UX, Blockchain/Web3, Embedded, Game Developer — each with its own loop (HR screen → role-specific OA/coding/deep-dive/design/debug → behavioral → managerial → bar raiser → director → HR final), pass-to-unlock progression and per-role saved progress.

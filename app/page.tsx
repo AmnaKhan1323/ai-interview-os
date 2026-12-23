@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import {COMPANIES,PROBLEMS,SCENARIOS,capacity} from "@/lib/advanced";
 import {ROUNDS} from "@/lib/rounds";
+import {ROLES} from "@/lib/roles";
 const SAMPLE_RESUME="Amna Khan, Full-Stack Software Engineer, 3 years. React Next.js TypeScript Node.js Python FastAPI PostgreSQL Redis Kafka Docker Kubernetes AWS GraphQL Microservices RAG Vector Database LangChain LangGraph MCP System Design. Built production products used by 500+ users across 35+ countries, cut bundle 40%, load time 50%.";
 const SAMPLE_JD="Full-Stack Engineer: React, Next.js, TypeScript, Node.js, PostgreSQL, Redis, GraphQL, Microservices, Kafka, Docker, Kubernetes, AWS, RAG, LangChain, LangGraph, MCP, System Design, Testing, CI/CD.";
 const COMPONENTS=["Load Balancer","API Gateway","Auth","PostgreSQL","Redis Cache","Kafka Queue","Object Storage","CDN","Rate Limiter","Observability"];
@@ -16,10 +17,10 @@ export default function Home(){
  const [expected,setExpected]=useState("");const [script,setScript]=useState<string[]>([]);
  const [dau,setDau]=useState(10000000);const [acts,setActs]=useState(20);
  const [seconds,setSeconds]=useState(0);const timer=useRef<any>(null);
- const [roundIdx,setRoundIdx]=useState(0);const [roundQ,setRoundQ]=useState(0);const [roundAns,setRoundAns]=useState("");const [roundFb,setRoundFb]=useState<any>(null);const [passed,setPassed]=useState<Record<string,number>>({});
- useEffect(()=>{try{setPassed(JSON.parse(localStorage.getItem("aios-rounds")||"{}"))}catch{}},[]);
- async function scoreRound(){const r=ROUNDS[roundIdx];const d=await post({action:"score",answer:roundAns,question:r.questions[roundQ]});setRoundFb(d);
-  if(d.score>=r.pass){const np={...passed,[r.id]:Math.max(passed[r.id]||0,d.score)};setPassed(np);localStorage.setItem("aios-rounds",JSON.stringify(np));}}
+ const [loopRole,setLoopRole]=useState(ROLES[2]);const LOOP=loopRole.rounds;const [roundIdx,setRoundIdx]=useState(0);const [roundQ,setRoundQ]=useState(0);const [roundAns,setRoundAns]=useState("");const [roundFb,setRoundFb]=useState<any>(null);const [passed,setPassed]=useState<Record<string,number>>({});
+ useEffect(()=>{try{setPassed(JSON.parse(localStorage.getItem("aios-role-rounds")||"{}"))}catch{}},[]);
+ async function scoreRound(){const r=LOOP[roundIdx];const d=await post({action:"score",answer:roundAns,question:r.questions[roundQ]});setRoundFb(d);
+  if(d.score>=r.pass){const k=loopRole.id+":"+r.id;const np={...passed,[k]:Math.max(passed[k]||0,d.score)};setPassed(np);localStorage.setItem("aios-role-rounds",JSON.stringify(np));}}
  useEffect(()=>{try{setHistory(JSON.parse(localStorage.getItem("aios-history")||"[]"))}catch{}},[]);
  useEffect(()=>{analyze();},[]); // eslint-disable-line
  async function post(body:any){const r=await fetch("/api/interview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return r.json();}
@@ -42,11 +43,11 @@ export default function Home(){
  const cap=capacity(dau,acts,2);
  const avg=history.length?Math.round(history.reduce((n,h)=>n+h.score,0)/history.length):0;
  return <main>
-  <nav className="nav"><b>◆ AI Interview OS</b><span>Analyzer · All Rounds · Coding · Design · RAG</span><a href="https://github.com/AmnaKhan1323/ai-interview-os">GitHub ↗</a></nav>
+  <nav className="nav"><b>◆ AI Interview OS</b><span>Analyzer · Every Tech Role Loop · Coding · Design · RAG</span><a href="https://github.com/AmnaKhan1323/ai-interview-os">GitHub ↗</a></nav>
   <section className="hero"><span className="badge">FREE • NO SIGN-UP • NO API KEY • BUILT BY AMNA KHAN</span>
   <h1>Interview like a <span>FAANG hire.</span></h1>
   <p className="sub">Resume + JD in. Out comes a company-specific round plan, skill radar, scored mock interview with voice, a real coding test-suite, system-design scoring with capacity math, STAR story coach, salary-negotiation script and a downloadable report.</p>
-  <div className="stats"><div><b>6</b><span>company playbooks</span></div><div><b>{PROBLEMS.length}</b><span>coding problems + tests</span></div><div><b>{SCENARIOS.length}</b><span>design scenarios</span></div><div><b>{ROUNDS.length}</b><span>interview rounds</span></div><div><b>30</b><span>2027 skills tracked</span></div></div>
+  <div className="stats"><div><b>6</b><span>company playbooks</span></div><div><b>{PROBLEMS.length}</b><span>coding problems + tests</span></div><div><b>{SCENARIOS.length}</b><span>design scenarios</span></div><div><b>{ROLES.length}</b><span>tech roles, full loops</span></div><div><b>30</b><span>2027 skills tracked</span></div></div>
   <button onClick={analyze}>Analyze My Match →</button><button className="ghost" onClick={downloadReport}>⬇ Download Report</button>
   <p className="muted">Next.js • TypeScript • React • Node APIs • GraphQL • RAG • Python/FastAPI agent • LangGraph • MCP • Kafka • Docker • Kubernetes • AWS-ready infra</p></section>
 
@@ -70,10 +71,13 @@ export default function Home(){
    </div>
 
 
-   <div className="card wide"><h2>🏆 Full Interview Loop — All {ROUNDS.length} Rounds, Pass to Unlock Next</h2>
-    <p className="muted">HR Screen → OA → DSA → Technical → LLD → System Design → Debugging → Behavioral → Managerial → Bar Raiser → Director → HR Final. Score at/above the round bar to pass it. Progress saves on this device.</p>
-    <div className="checks">{ROUNDS.map((r,i)=>{const unlocked=i===0||passed[ROUNDS[i-1].id]!==undefined;return <button key={r.id} className={i===roundIdx?"":"ghost"} disabled={!unlocked} onClick={()=>{setRoundIdx(i);setRoundQ(0);setRoundAns("");setRoundFb(null);}}>{passed[r.id]!==undefined?"✅":unlocked?"▶":"🔒"} {r.icon} {r.name}{passed[r.id]!==undefined?` · ${passed[r.id]}`:""}</button>;})}</div>
-    {(()=>{const r=ROUNDS[roundIdx];return <><h3>{r.icon} Round {roundIdx+1}/{ROUNDS.length}: {r.name} · {r.minutes} min · pass ≥ {r.pass}</h3>
+   <div className="card wide"><h2>🏆 Full Interview Loop — All Rounds — {loopRole.icon} {loopRole.name}, Pass to Unlock Next</h2>
+    <p className="muted">Pick any tech role — Frontend, Backend, Full-Stack, AI, ML, Data Science, Data Engineering, DevOps/SRE, QA/SDET, Mobile, Security, Cloud, Product, UX, Blockchain, Embedded, Game Dev and more. Every role gets its own full loop: HR Screen → role-specific OA/coding/deep-dive/design/debug rounds → Behavioral → Managerial → Bar Raiser → Director → HR Final. Pass a round to unlock the next. Progress saves per role on this device.</p>
+    <div className="checks">{ROLES.map(rr=><button key={rr.id} className={rr.id===loopRole.id?"":"ghost"} onClick={()=>{setLoopRole(rr);setRole(rr.name);setRoundIdx(0);setRoundQ(0);setRoundAns("");setRoundFb(null);}}>{rr.icon} {rr.name}</button>)}</div>
+    <p><b>{loopRole.icon} {loopRole.name}</b> · {loopRole.tagline}<br/>{loopRole.skills.map(sk=><span className="pill ok" key={sk}>{sk}</span>)}</p>
+    <p className="muted">{LOOP.map(r=>r.name).join(" → ")}</p>
+    <div className="checks">{LOOP.map((r,i)=>{const unlocked=i===0||passed[loopRole.id+":"+LOOP[i-1].id]!==undefined;return <button key={r.id} className={i===roundIdx?"":"ghost"} disabled={!unlocked} onClick={()=>{setRoundIdx(i);setRoundQ(0);setRoundAns("");setRoundFb(null);}}>{passed[loopRole.id+":"+r.id]!==undefined?"✅":unlocked?"▶":"🔒"} {r.icon} {r.name}{passed[loopRole.id+":"+r.id]!==undefined?` · ${passed[loopRole.id+":"+r.id]}`:""}</button>;})}</div>
+    {(()=>{const r=LOOP[roundIdx];return <><h3>{r.icon} Round {roundIdx+1}/{LOOP.length}: {r.name} · {r.minutes} min · pass ≥ {r.pass}</h3>
     <p className="muted">{r.focus}</p><ul>{r.tips.map(t=><li key={t}>{t}</li>)}</ul>
     <p className="muted">Question {roundQ+1}/{r.questions.length}</p><h3>{r.questions[roundQ]}</h3>
     <label>Your answer (speak or type — result first, proof, metric)</label>
@@ -83,7 +87,7 @@ export default function Home(){
     {roundFb&&<><div className="score">{roundFb.score}/100</div>
     <p><b>{roundFb.score>=r.pass?"✅ ROUND PASSED — next round unlocked!":"❌ Below bar ("+r.pass+") — use tips below and retry."}</b> · {roundFb.verdict}</p>
     <ul>{roundFb.tips.map((t:string)=><li key={t}>{t}</li>)}</ul></>}
-    <p><b>Loop progress: {Object.keys(passed).length}/{ROUNDS.length} rounds passed</b>{Object.keys(passed).length===ROUNDS.length?" 🎉 FULL LOOP CLEARED — offer-ready!":""}</p></>;})()}
+    <p><b>{loopRole.name} loop progress: {LOOP.filter(r=>passed[loopRole.id+":"+r.id]!==undefined).length}/{LOOP.length} rounds passed</b>{LOOP.every(r=>passed[loopRole.id+":"+r.id]!==undefined)?" 🎉 FULL LOOP CLEARED — offer-ready!":""}</p></>;})()}
    </div>
 
    <div className="card wide"><h2>2) Mock Interview — voice, timer, 6-dimension scoring</h2>
