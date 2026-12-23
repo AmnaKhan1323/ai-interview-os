@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import {COMPANIES,PROBLEMS,SCENARIOS,capacity} from "@/lib/advanced";
 import {ROUNDS} from "@/lib/rounds";
 import {ROLES} from "@/lib/roles";
+import Autonomous from "./autonomous";
 const SAMPLE_RESUME="Amna Khan, Full-Stack Software Engineer, 3 years. React Next.js TypeScript Node.js Python FastAPI PostgreSQL Redis Kafka Docker Kubernetes AWS GraphQL Microservices RAG Vector Database LangChain LangGraph MCP System Design. Built production products used by 500+ users across 35+ countries, cut bundle 40%, load time 50%.";
 const SAMPLE_JD="Full-Stack Engineer: React, Next.js, TypeScript, Node.js, PostgreSQL, Redis, GraphQL, Microservices, Kafka, Docker, Kubernetes, AWS, RAG, LangChain, LangGraph, MCP, System Design, Testing, CI/CD.";
 const COMPONENTS=["Load Balancer","API Gateway","Auth","PostgreSQL","Redis Cache","Kafka Queue","Object Storage","CDN","Rate Limiter","Observability"];
@@ -55,7 +56,7 @@ export default function Home(){
  const cap=capacity(dau,acts,2);
  const avg=history.length?Math.round(history.reduce((n,h)=>n+h.score,0)/history.length):0;
  return <main id="top">
-  <nav className="nav"><a className="brand" href="#top">AI Interview OS</a><span className="navlinks"><a href="#screening">Screening</a><a href="#loop">Interview Loop</a><a href="#live">Live Rounds</a><a href="#coaching">Coaching</a><a href="#knowledge">Knowledge</a></span><a href="https://github.com/AmnaKhan1323/ai-interview-os">GitHub</a></nav>
+  <nav className="nav"><a className="brand" href="#top">AI Interview OS</a><span className="navlinks"><a href="#autonomous">Autonomous Interview</a><a href="#screening">Screening</a><a href="#loop">Interview Loop</a><a href="#live">Live Rounds</a><a href="#coaching">Coaching</a><a href="#knowledge">Knowledge</a></span><a href="https://github.com/AmnaKhan1323/ai-interview-os">GitHub</a></nav>
   <section className="hero"><span className="badge">Structured Hiring Platform · Built by Amna Khan</span>
   <h1>One workspace for the <span>entire interview loop.</span></h1>
   <p className="sub">Screen a resume against a JD, run every round for 18 tech roles — HR, assessment, DSA, technical, LLD, system design, debugging, behavioral, managerial, bar raiser, director and HR final — and export a scorecard. Built for candidates preparing seriously and hiring teams that want a consistent, rubric-based loop.</p>
@@ -76,6 +77,7 @@ export default function Home(){
    <div><b>03 · Decide</b><p>6-dimension rubric, readiness score, downloadable report and interview kit.</p></div>
   </section>
   <section className="grid">
+   <Autonomous/>
    <div className="card wide dashboard"><p className="eyebrow">Command Center · {mode==="candidate"?"Candidate":"Hiring Team"} · {level}</p><h2>Readiness Dashboard</h2>
     <div className="dash">
      <div><span>Overall readiness</span><b>{readiness}%</b><div className="bar"><i style={{width:readiness+"%"}}/></div></div>
