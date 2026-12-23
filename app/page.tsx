@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import {COMPANIES,PROBLEMS,SCENARIOS,capacity} from "@/lib/advanced";
+import {ROUNDS} from "@/lib/rounds";
 const SAMPLE_RESUME="Amna Khan, Full-Stack Software Engineer, 3 years. React Next.js TypeScript Node.js Python FastAPI PostgreSQL Redis Kafka Docker Kubernetes AWS GraphQL Microservices RAG Vector Database LangChain LangGraph MCP System Design. Built production products used by 500+ users across 35+ countries, cut bundle 40%, load time 50%.";
 const SAMPLE_JD="Full-Stack Engineer: React, Next.js, TypeScript, Node.js, PostgreSQL, Redis, GraphQL, Microservices, Kafka, Docker, Kubernetes, AWS, RAG, LangChain, LangGraph, MCP, System Design, Testing, CI/CD.";
 const COMPONENTS=["Load Balancer","API Gateway","Auth","PostgreSQL","Redis Cache","Kafka Queue","Object Storage","CDN","Rate Limiter","Observability"];
@@ -15,6 +16,10 @@ export default function Home(){
  const [expected,setExpected]=useState("");const [script,setScript]=useState<string[]>([]);
  const [dau,setDau]=useState(10000000);const [acts,setActs]=useState(20);
  const [seconds,setSeconds]=useState(0);const timer=useRef<any>(null);
+ const [roundIdx,setRoundIdx]=useState(0);const [roundQ,setRoundQ]=useState(0);const [roundAns,setRoundAns]=useState("");const [roundFb,setRoundFb]=useState<any>(null);const [passed,setPassed]=useState<Record<string,number>>({});
+ useEffect(()=>{try{setPassed(JSON.parse(localStorage.getItem("aios-rounds")||"{}"))}catch{}},[]);
+ async function scoreRound(){const r=ROUNDS[roundIdx];const d=await post({action:"score",answer:roundAns,question:r.questions[roundQ]});setRoundFb(d);
+  if(d.score>=r.pass){const np={...passed,[r.id]:Math.max(passed[r.id]||0,d.score)};setPassed(np);localStorage.setItem("aios-rounds",JSON.stringify(np));}}
  useEffect(()=>{try{setHistory(JSON.parse(localStorage.getItem("aios-history")||"[]"))}catch{}},[]);
  useEffect(()=>{analyze();},[]); // eslint-disable-line
  async function post(body:any){const r=await fetch("/api/interview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return r.json();}
@@ -37,11 +42,11 @@ export default function Home(){
  const cap=capacity(dau,acts,2);
  const avg=history.length?Math.round(history.reduce((n,h)=>n+h.score,0)/history.length):0;
  return <main>
-  <nav className="nav"><b>◆ AI Interview OS</b><span>Analyzer · Mock · Coding · Design · RAG · Negotiation</span><a href="https://github.com/AmnaKhan1323/ai-interview-os">GitHub ↗</a></nav>
+  <nav className="nav"><b>◆ AI Interview OS</b><span>Analyzer · All Rounds · Coding · Design · RAG</span><a href="https://github.com/AmnaKhan1323/ai-interview-os">GitHub ↗</a></nav>
   <section className="hero"><span className="badge">FREE • NO SIGN-UP • NO API KEY • BUILT BY AMNA KHAN</span>
   <h1>Interview like a <span>FAANG hire.</span></h1>
   <p className="sub">Resume + JD in. Out comes a company-specific round plan, skill radar, scored mock interview with voice, a real coding test-suite, system-design scoring with capacity math, STAR story coach, salary-negotiation script and a downloadable report.</p>
-  <div className="stats"><div><b>6</b><span>company playbooks</span></div><div><b>{PROBLEMS.length}</b><span>coding problems + tests</span></div><div><b>{SCENARIOS.length}</b><span>design scenarios</span></div><div><b>30</b><span>2027 skills tracked</span></div></div>
+  <div className="stats"><div><b>6</b><span>company playbooks</span></div><div><b>{PROBLEMS.length}</b><span>coding problems + tests</span></div><div><b>{SCENARIOS.length}</b><span>design scenarios</span></div><div><b>{ROUNDS.length}</b><span>interview rounds</span></div><div><b>30</b><span>2027 skills tracked</span></div></div>
   <button onClick={analyze}>Analyze My Match →</button><button className="ghost" onClick={downloadReport}>⬇ Download Report</button>
   <p className="muted">Next.js • TypeScript • React • Node APIs • GraphQL • RAG • Python/FastAPI agent • LangGraph • MCP • Kafka • Docker • Kubernetes • AWS-ready infra</p></section>
 
@@ -62,6 +67,23 @@ export default function Home(){
     <h3>📈 7 / 30 / 90-day gap-closing plan</h3>
     {data.learning.map((l:any)=><div key={l.when}><b>{l.when}</b><ul>{l.items.map((i:string)=><li key={i}>{i}</li>)}</ul></div>)}
     </>}
+   </div>
+
+
+   <div className="card wide"><h2>🏆 Full Interview Loop — All {ROUNDS.length} Rounds, Pass to Unlock Next</h2>
+    <p className="muted">HR Screen → OA → DSA → Technical → LLD → System Design → Debugging → Behavioral → Managerial → Bar Raiser → Director → HR Final. Score at/above the round bar to pass it. Progress saves on this device.</p>
+    <div className="checks">{ROUNDS.map((r,i)=>{const unlocked=i===0||passed[ROUNDS[i-1].id]!==undefined;return <button key={r.id} className={i===roundIdx?"":"ghost"} disabled={!unlocked} onClick={()=>{setRoundIdx(i);setRoundQ(0);setRoundAns("");setRoundFb(null);}}>{passed[r.id]!==undefined?"✅":unlocked?"▶":"🔒"} {r.icon} {r.name}{passed[r.id]!==undefined?` · ${passed[r.id]}`:""}</button>;})}</div>
+    {(()=>{const r=ROUNDS[roundIdx];return <><h3>{r.icon} Round {roundIdx+1}/{ROUNDS.length}: {r.name} · {r.minutes} min · pass ≥ {r.pass}</h3>
+    <p className="muted">{r.focus}</p><ul>{r.tips.map(t=><li key={t}>{t}</li>)}</ul>
+    <p className="muted">Question {roundQ+1}/{r.questions.length}</p><h3>{r.questions[roundQ]}</h3>
+    <label>Your answer (speak or type — result first, proof, metric)</label>
+    <textarea value={roundAns} onChange={e=>setRoundAns(e.target.value)} placeholder="Situation → Action → Trade-off → Result with metric..."/>
+    <button onClick={scoreRound}>Score This Round Answer</button>
+    <button className="ghost" onClick={()=>{setRoundQ(Math.min(roundQ+1,r.questions.length-1));setRoundAns("");setRoundFb(null);}}>Next Question →</button>
+    {roundFb&&<><div className="score">{roundFb.score}/100</div>
+    <p><b>{roundFb.score>=r.pass?"✅ ROUND PASSED — next round unlocked!":"❌ Below bar ("+r.pass+") — use tips below and retry."}</b> · {roundFb.verdict}</p>
+    <ul>{roundFb.tips.map((t:string)=><li key={t}>{t}</li>)}</ul></>}
+    <p><b>Loop progress: {Object.keys(passed).length}/{ROUNDS.length} rounds passed</b>{Object.keys(passed).length===ROUNDS.length?" 🎉 FULL LOOP CLEARED — offer-ready!":""}</p></>;})()}
    </div>
 
    <div className="card wide"><h2>2) Mock Interview — voice, timer, 6-dimension scoring</h2>
