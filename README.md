@@ -37,3 +37,8 @@ Frontend, Backend, Full-Stack, AI Engineer, ML Engineer, Data Scientist, Data En
 - **Autonomous interview** — one link runs the full loop: spoken questions, timers with auto-submit, adaptive follow-ups, pass/fail gates, integrity signals, decision packet
 - **Custom company builder** — companies define their own rounds, DSA/system-design/role questions and pass bars; every candidate receives the identical structure
 - Organized single workspace: Screening → Interview Loop → Live Rounds → Coaching → Knowledge, sticky section nav, accessible focus states, reduced-motion and print styles
+- **Trust & Security Center** — on-device data inventory, retention policy, one-click JSON export and delete, local audit log; HTTPS with HSTS, strict CSP, frame denial and restrictive Permissions-Policy headers
+- **Signed candidate links** — SHA-256 signature + 7-day expiry, verified automatically on open (tamper/expired links flagged)
+- **Proctoring suite** — consent-based camera/mic readiness (nothing recorded or uploaded), fullscreen, tab-switch/paste/copy/right-click/offline/idle/extended-display signals with export
+- **Hiring analytics** — funnel, average, at/above-bar rate and per-role breakdown from real on-device sessions only, CSV export
+- **Fairness check** — four-fifths (adverse-impact) selection-rate calculator for hiring teams

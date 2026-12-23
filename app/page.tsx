@@ -6,6 +6,7 @@ import {ROLES} from "@/lib/roles";
 import {deepFor,DEEP_QUESTION_COUNT,DEEP_CODING_COUNT} from "@/lib/role-deep";
 import Autonomous from "./autonomous";
 import Builder from "./builder";
+import Enterprise from "./enterprise";
 const SAMPLE_RESUME="Amna Khan, Full-Stack Software Engineer, 3 years. React Next.js TypeScript Node.js Python FastAPI PostgreSQL Redis Kafka Docker Kubernetes AWS GraphQL Microservices RAG Vector Database LangChain LangGraph MCP System Design. Built production products used by 500+ users across 35+ countries, cut bundle 40%, load time 50%.";
 const SAMPLE_JD="Full-Stack Engineer: React, Next.js, TypeScript, Node.js, PostgreSQL, Redis, GraphQL, Microservices, Kafka, Docker, Kubernetes, AWS, RAG, LangChain, LangGraph, MCP, System Design, Testing, CI/CD.";
 const COMPONENTS=["Load Balancer","API Gateway","Auth","PostgreSQL","Redis Cache","Kafka Queue","Object Storage","CDN","Rate Limiter","Observability","Database Sharding","Read Replicas","Search Index","WebSockets","Distributed Lock"];
@@ -82,7 +83,7 @@ ${deep.coding.map(c=>`- ${c.title} — ${c.pattern}, target ${c.target}. Follow-
   <p className="muted">{mode==="candidate"?"Candidate path: screening → role loop → live rounds → coaching → decision report. Each round unlocks only after the bar is cleared.":"Hiring path: set role, company bar and level, issue the candidate link, and evaluate every round on one rubric."} Pass bar at {level}: <b>{levelBar}/100</b>.</p>
   <div className="stats"><div><b>6</b><span>company playbooks</span></div><div><b>{PROBLEMS.length}</b><span>FAANG-hard coding problems + tests</span></div><div><b>{SCENARIOS.length}</b><span>advanced design scenarios</span></div><div><b>{ROLES.length}</b><span>tech roles, full loops</span></div><div><b>{DEEP_QUESTION_COUNT}</b><span>role deep-dive questions</span></div><div><b>{PROBLEMS.length+DEEP_CODING_COUNT}</b><span>coding problems with tests</span></div><div><b>30</b><span>2027 skills tracked</span></div></div>
   <a className="btn" href="#screening">Start screening</a><a className="btn ghost" href="#loop">Open interview loop</a><button className="ghost" onClick={downloadReport}>Download report</button>
-  <div className="trust"><span>18 role loops</span><span>Custom company structures</span><span>Enforced pass/fail gates</span><span>Integrity signals</span><span>Exportable decision packet</span></div>
+  <div className="trust"><span>18 role loops</span><span>Custom company structures</span><span>Enforced pass/fail gates</span><span>Integrity signals</span><span>Exportable decision packet</span><span>Signed candidate links</span><span>Proctoring signals</span><span>Fairness check</span></div>
   <p className="muted">Next.js • TypeScript • React • Node APIs • GraphQL • RAG • Python/FastAPI agent • LangGraph • MCP • Kafka • Docker • Kubernetes • AWS-ready infra</p></section>
 
   <section className="steps" aria-label="How it works">
@@ -221,6 +222,7 @@ ${deep.coding.map(c=>`- ${c.title} — ${c.pattern}, target ${c.target}. Follow-
     <h2 style={{marginTop:26}}>Your Progress {history.length?`· avg ${avg}/100`:""}</h2>
     {history.length?history.map((h,i)=><p key={i}>{h.date} — {h.role} @ {h.company}: <b>{h.score}/100</b></p>):<p className="muted">Scored answers appear here. Progress is stored on this device.</p>}
    </div>
+   <Enterprise role={loopRole.name} roleId={loopRole.id} company={company} level={level}/>
    </div>
   </section>
   <footer>AI Interview OS — structured interviews, rubric scoring, clear hire decisions. Created by <a href="https://github.com/AmnaKhan1323">Amna Khan</a> · <a href="https://www.linkedin.com/in/amna-khan-38843b204">LinkedIn</a> · <a href="https://amnakhan1323.github.io/Portfolio/">Portfolio</a> · <a href="https://codewithamna.vercel.app">Code with Amna</a></footer>
