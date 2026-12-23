@@ -3,7 +3,8 @@
 **Your personal interview coach — resume + JD in, interview-ready out.**
 Built by [Amna Khan](https://github.com/AmnaKhan1323) · [LinkedIn](https://www.linkedin.com/in/amna-khan-38843b204) · [Portfolio](https://amnakhan1323.github.io/Portfolio/)
 
-## What it does (100% free, no sign-up)
+## What it does (100% free, no sign-up) — Advanced Edition
+Company playbooks (Google/Amazon/Microsoft/Meta/Netflix/Startup) with round-by-round prep plans · skill radar · recruiter scorecard · 7/30/90-day gap plan · mock interview with voice + timer + 6-dimension scoring · 6 coding problems with a real test suite · 4 system-design scenarios with capacity calculator · STAR story coach · salary-negotiation script · downloadable report
 1. **Resume + JD Analyzer** — skill match %, matched skills, exact gaps to learn next
 2. **Mock Interview** — questions generated from *your* JD skills, listen (text-to-speech), speak your answer (speech recognition), instant score /100 with coaching tips
 3. **Coding Round** — live JavaScript runner in the browser

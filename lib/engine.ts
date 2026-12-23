@@ -34,6 +34,10 @@ export const KB=[
  {title:"LangChain",text:"LangChain connects LLMs to tools, retrievers and chains so apps can answer from documents and call APIs."},
  {title:"LangGraph agents",text:"Model agent as state graph: nodes do work, edges route, checkpoints persist state, human-in-loop approves risky actions."},
  {title:"MCP",text:"Model Context Protocol (MCP) standardizes how AI models connect to external tools and data sources through servers."},
+ {title:"Behavioral STAR answers",text:"Use STAR: Situation, Task, Action, Result. Lead with the result metric, keep it under two minutes, and prepare stories for conflict, failure, ownership and ambiguity."},
+ {title:"Salary negotiation",text:"Anchor on the role band and your expected range, stay silent after your number, trade base against joining bonus or equity, and get the final offer in writing."},
+ {title:"DSA patterns",text:"Core patterns: hashmap for lookups, two pointers on sorted arrays, sliding window for subarrays, BFS for shortest path, DFS for trees and graphs, heap for top K, binary search on answer."},
+ {title:"Capacity estimation",text:"Estimate requests per second from daily users times actions divided by 86400, plan peak at 3x average, and size storage from payload times writes times retention days."},
 ];
 const STOP=new Set(["how","does","do","what","is","the","a","an","work","works","explain","tell","me","about","in","of","to","and","for"]);
 function tokens(s:string){return s.toLowerCase().replace(/node\.js/g,"nodejs").replace(/next\.js/g,"nextjs").replace(/react\.js/g,"reactjs").split(/[^a-z0-9+#]+/).filter(Boolean);}

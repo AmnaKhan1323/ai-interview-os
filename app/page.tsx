@@ -1,69 +1,120 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useRef,useState} from "react";
+import {COMPANIES,PROBLEMS,SCENARIOS,capacity} from "@/lib/advanced";
 const SAMPLE_RESUME="Amna Khan, Full-Stack Software Engineer, 3 years. React Next.js TypeScript Node.js Python FastAPI PostgreSQL Redis Kafka Docker Kubernetes AWS GraphQL Microservices RAG Vector Database LangChain LangGraph MCP System Design. Built production products used by 500+ users across 35+ countries, cut bundle 40%, load time 50%.";
 const SAMPLE_JD="Full-Stack Engineer: React, Next.js, TypeScript, Node.js, PostgreSQL, Redis, GraphQL, Microservices, Kafka, Docker, Kubernetes, AWS, RAG, LangChain, LangGraph, MCP, System Design, Testing, CI/CD.";
 const COMPONENTS=["Load Balancer","API Gateway","Auth","PostgreSQL","Redis Cache","Kafka Queue","Object Storage","CDN","Rate Limiter","Observability"];
+const eq=(a:any,b:any)=>JSON.stringify(a)===JSON.stringify(b);
 export default function Home(){
- const [resume,setResume]=useState(SAMPLE_RESUME);const [jd,setJd]=useState(SAMPLE_JD);const [role,setRole]=useState("Full-Stack Engineer");const [company,setCompany]=useState("Dream Company");
+ const [resume,setResume]=useState(SAMPLE_RESUME);const [jd,setJd]=useState(SAMPLE_JD);const [role,setRole]=useState("Full-Stack Engineer");const [company,setCompany]=useState("Google");
  const [data,setData]=useState<any>(null);const [qi,setQi]=useState(0);const [answer,setAnswer]=useState("");const [feedback,setFeedback]=useState<any>(null);
- const [code,setCode]=useState("function twoSum(nums,target){const m=new Map();for(let i=0;i<nums.length;i++){const need=target-nums[i];if(m.has(need))return[m.get(need),i];m.set(nums[i],i);}return[];}\nconsole.log(twoSum([2,7,11,15],9));");
- const [out,setOut]=useState("");const [picked,setPicked]=useState<string[]>([]);const [ragQ,setRagQ]=useState("How does RAG work?");const [rag,setRag]=useState<any>(null);const [history,setHistory]=useState<any[]>([]);
+ const [prob,setProb]=useState(PROBLEMS[0]);const [code,setCode]=useState(PROBLEMS[0].starter);const [out,setOut]=useState("");
+ const [scenario,setScenario]=useState(SCENARIOS[0]);const [picked,setPicked]=useState<string[]>([]);
+ const [ragQ,setRagQ]=useState("How does RAG work?");const [rag,setRag]=useState<any>(null);const [history,setHistory]=useState<any[]>([]);
+ const [story,setStory]=useState("");const [star,setStar]=useState<any>(null);
+ const [expected,setExpected]=useState("");const [script,setScript]=useState<string[]>([]);
+ const [dau,setDau]=useState(10000000);const [acts,setActs]=useState(20);
+ const [seconds,setSeconds]=useState(0);const timer=useRef<any>(null);
  useEffect(()=>{try{setHistory(JSON.parse(localStorage.getItem("aios-history")||"[]"))}catch{}},[]);
- async function analyze(){try{const r=await fetch("/api/interview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({resume,jd,role,company})});const d=await r.json();setData(d);setQi(0);setFeedback(null);}catch{alert("Something went wrong. Please try again.");}}
- async function evaluate(){const q=data?.questions?.[qi]||"Tell me about yourself";const r=await fetch("/api/interview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"score",answer,question:q})});const d=await r.json();setFeedback(d);const h=[{date:new Date().toLocaleString(),score:d.score,role,company},...history].slice(0,8);setHistory(h);localStorage.setItem("aios-history",JSON.stringify(h));}
- function runCode(){const logs:string[]=[];const fake={log:(...a:any[])=>logs.push(a.map(x=>JSON.stringify(x)).join(" "))};try{new Function("console",code)(fake);setOut(logs.join("\n")||"Ran with no output. Expected [0,1] for sample.");}catch(e:any){setOut("Error: "+e.message);}}
- function speak(){const q=data?.questions?.[qi];if(q&&"speechSynthesis" in window)speechSynthesis.speak(new SpeechSynthesisUtterance(q));}
+ useEffect(()=>{analyze();},[]); // eslint-disable-line
+ async function post(body:any){const r=await fetch("/api/interview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return r.json();}
+ async function analyze(){try{const d=await post({resume,jd,role,company});setData(d);setQi(0);setFeedback(null);}catch{alert("Something went wrong. Please try again.");}}
+ const allQ=data?[...data.questions,...data.behavioral]:[];
+ async function evaluate(){const q=allQ[qi]||"Tell me about yourself";const d=await post({action:"score",answer,question:q});setFeedback(d);
+  const h=[{date:new Date().toLocaleString(),score:d.score,role,company},...history].slice(0,10);setHistory(h);localStorage.setItem("aios-history",JSON.stringify(h));}
+ function runTests(){try{const fn=new Function(code+";return "+prob.fn+";")();
+   const lines=prob.tests.map((t:any,i:number)=>{let got;try{got=fn(...JSON.parse(JSON.stringify(t.args)));}catch(e:any){return `Test ${i+1}: ERROR ${e.message}`;}
+    return `Test ${i+1}: ${eq(got,t.expected)?"✅ PASS":"❌ FAIL"}  expected ${JSON.stringify(t.expected)}  got ${JSON.stringify(got)}`;});
+   setOut(lines.join("\n")+"\n"+(lines.every((l:string)=>l.includes("PASS"))?"🎉 All tests passed — now explain time/space complexity out loud.":"Fix the failing case, then re-run."));
+  }catch(e:any){setOut("Error: "+e.message);}}
+ function speak(){const q=allQ[qi];if(q&&"speechSynthesis" in window)speechSynthesis.speak(new SpeechSynthesisUtterance(q));}
  function listen(){const SR=(window as any).SpeechRecognition||(window as any).webkitSpeechRecognition;if(!SR){alert("Voice input not supported in this browser. Type your answer.");return;}const r=new SR();r.lang="en-IN";r.onresult=(e:any)=>setAnswer(e.results[0][0].transcript);r.start();}
  async function searchRag(){try{const r=await fetch("/api/rag?q="+encodeURIComponent(ragQ));setRag(await r.json());}catch{setRag({results:[]});}}
- async function gql(){const r=await fetch("/api/graphql",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:"{ skills }"})});alert(JSON.stringify(await r.json()).slice(0,500));}
- const designScore=Math.round(picked.length/COMPONENTS.length*100);
+ function toggleTimer(){if(timer.current){clearInterval(timer.current);timer.current=null;}else{timer.current=setInterval(()=>setSeconds(s=>s+1),1000);}}
+ function downloadReport(){if(!data)return;const md=`# AI Interview OS Report\nRole: ${role} @ ${company}\nMatch: ${data.match}% — ${data.verdict}\nMatched: ${data.matched.join(", ")}\nGaps: ${data.gaps.join(", ")||"none"}\n\n## Rounds\n${data.plan.rounds.map((r:any)=>`- ${r.round} (${r.minutes} min): ${r.prep}`).join("\n")}\n\n## 7/30/90 Plan\n${data.learning.map((l:any)=>`### ${l.when}\n${l.items.map((i:string)=>"- "+i).join("\n")}`).join("\n")}\n\nGenerated free by AI Interview OS — by Amna Khan`;
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([md],{type:"text/markdown"}));a.download="interview-report.md";a.click();}
+ const need=scenario.need;const designScore=Math.round(need.filter(n=>picked.includes(n)).length/need.length*100);
+ const cap=capacity(dau,acts,2);
+ const avg=history.length?Math.round(history.reduce((n,h)=>n+h.score,0)/history.length):0;
  return <main>
-  <section className="hero"><span className="badge">FREE • NO SIGN-UP • BUILT BY AMNA KHAN</span>
-  <h1>AI Interview <span>Operating System</span></h1>
-  <p className="sub">Paste your resume + job description. Get skill-match, gap plan, mock interview questions, instant answer scoring, coding practice, system-design builder, voice mode and RAG knowledge search — in one place.</p>
-  <button onClick={analyze}>Start My Interview →</button><button className="ghost" onClick={gql}>Try GraphQL API</button>
-  <p className="muted">Stack inside: Next.js • TypeScript • React • Node APIs • GraphQL • RAG • Python/FastAPI agent service • LangGraph • MCP • Kafka • Docker • Kubernetes • AWS-ready infra.</p></section>
+  <nav className="nav"><b>◆ AI Interview OS</b><span>Analyzer · Mock · Coding · Design · RAG · Negotiation</span><a href="https://github.com/AmnaKhan1323/ai-interview-os">GitHub ↗</a></nav>
+  <section className="hero"><span className="badge">FREE • NO SIGN-UP • NO API KEY • BUILT BY AMNA KHAN</span>
+  <h1>Interview like a <span>FAANG hire.</span></h1>
+  <p className="sub">Resume + JD in. Out comes a company-specific round plan, skill radar, scored mock interview with voice, a real coding test-suite, system-design scoring with capacity math, STAR story coach, salary-negotiation script and a downloadable report.</p>
+  <div className="stats"><div><b>6</b><span>company playbooks</span></div><div><b>{PROBLEMS.length}</b><span>coding problems + tests</span></div><div><b>{SCENARIOS.length}</b><span>design scenarios</span></div><div><b>30</b><span>2027 skills tracked</span></div></div>
+  <button onClick={analyze}>Analyze My Match →</button><button className="ghost" onClick={downloadReport}>⬇ Download Report</button>
+  <p className="muted">Next.js • TypeScript • React • Node APIs • GraphQL • RAG • Python/FastAPI agent • LangGraph • MCP • Kafka • Docker • Kubernetes • AWS-ready infra</p></section>
 
   <section className="grid">
-   <div className="card"><h2>1) Resume + JD Analyzer</h2>
-    <label>Role</label><input value={role} onChange={e=>setRole(e.target.value)}/>
-    <label>Company</label><input value={company} onChange={e=>setCompany(e.target.value)}/>
-    <label>Your resume text</label><textarea value={resume} onChange={e=>setResume(e.target.value)}/>
-    <label>Job description</label><textarea value={jd} onChange={e=>setJd(e.target.value)}/>
+   <div className="card wide"><h2>1) Resume + JD Analyzer — Recruiter Scorecard</h2>
+    <div className="row"><div><label>Role</label><input value={role} onChange={e=>setRole(e.target.value)}/></div>
+    <div><label>Target company</label><select value={company} onChange={e=>setCompany(e.target.value)}>{COMPANIES.map(c=><option key={c.name}>{c.name}</option>)}</select></div></div>
+    <div className="row"><div><label>Your resume text</label><textarea value={resume} onChange={e=>setResume(e.target.value)}/></div>
+    <div><label>Job description</label><textarea value={jd} onChange={e=>setJd(e.target.value)}/></div></div>
     <button onClick={analyze}>Analyze Match</button>
-    {data&&<><div className="score">{data.match}%</div><div className="bar"><i style={{width:data.match+"%"}}/></div>
-    <p><b>Matched:</b> {data.matched.map((s:string)=><span className="pill" key={s}>{s}</span>)}</p>
-    <p><b>Learn next:</b> {data.gaps.length?data.gaps.map((s:string)=><span className="pill" key={s}>{s}</span>):"No gaps — you match this JD."}</p></>}
-   </div>
-
-   <div className="card"><h2>2) Mock Interview</h2>
-    {!data?<p className="muted">Click Analyze Match first — questions will be generated from your JD skills.</p>:<>
-    <p className="muted">Question {qi+1} / {data.questions.length}</p><h3>{data.questions[qi]}</h3>
-    <button className="ghost" onClick={speak}>🔊 Listen</button><button className="ghost" onClick={listen}>🎤 Speak Answer</button>
-    <label>Your answer</label><textarea value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Problem → Approach → Trade-off → Result, with metrics..."/>
-    <button onClick={evaluate}>Score My Answer</button><button className="ghost" onClick={()=>{setQi(Math.min(qi+1,data.questions.length-1));setAnswer("");setFeedback(null);}}>Next Question</button>
-    {feedback&&<><div className="score">{feedback.score}/100</div><p><b>{feedback.verdict}</b> • {feedback.words} words</p><ul>{feedback.tips.map((t:string)=><li key={t}>{t}</li>)}</ul></>}
+    {data&&<><div className="row"><div><div className="score">{data.match}%</div><div className="bar"><i style={{width:data.match+"%"}}/></div>
+    <p><b>{data.verdict}</b></p><p className="muted">{data.plan.company} bar ≈ {data.plan.bar}% · {data.plan.focus}<br/>{data.plan.readiness}</p></div>
+    <div>{data.radar.map((r:any)=><div key={r.name} className="radar"><span>{r.name}</span><div className="bar"><i style={{width:r.score+"%"}}/></div><b>{r.score}%</b></div>)}</div></div>
+    <p><b>Matched:</b> {data.matched.map((s:string)=><span className="pill ok" key={s}>{s}</span>)}</p>
+    <p><b>Learn next:</b> {data.gaps.length?data.gaps.map((s:string)=><span className="pill gap" key={s}>{s}</span>):"No gaps — you match this JD."}</p>
+    <h3>🗓 Your {data.plan.company} round plan</h3>
+    {data.plan.rounds.map((r:any,i:number)=><p key={r.round}><b>{i+1}. {r.round}</b> · {r.minutes} min<br/><span className="muted">{r.prep}</span></p>)}
+    <h3>📈 7 / 30 / 90-day gap-closing plan</h3>
+    {data.learning.map((l:any)=><div key={l.when}><b>{l.when}</b><ul>{l.items.map((i:string)=><li key={i}>{i}</li>)}</ul></div>)}
     </>}
    </div>
 
-   <div className="card"><h2>3) Coding Round (live runner)</h2><p className="muted">Two Sum — edit and run JavaScript instantly in your browser.</p>
-    <textarea style={{minHeight:190,fontFamily:"monospace"}} value={code} onChange={e=>setCode(e.target.value)}/>
-    <button onClick={runCode}>Run Code ▶</button>{out&&<pre>{out}</pre>}
+   <div className="card wide"><h2>2) Mock Interview — voice, timer, 6-dimension scoring</h2>
+    {!data?<p className="muted">Analyzing…</p>:<>
+    <p className="muted">Question {qi+1} / {allQ.length} {qi>=data.questions.length?"· Behavioral":"· Technical"} · ⏱ {Math.floor(seconds/60)}:{String(seconds%60).padStart(2,"0")}</p>
+    <h3>{allQ[qi]}</h3>
+    <button className="ghost" onClick={speak}>🔊 Listen</button><button className="ghost" onClick={listen}>🎤 Speak Answer</button><button className="ghost" onClick={toggleTimer}>⏱ Start/Pause Timer</button>
+    <label>Your answer</label><textarea value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Result first → Problem → Approach → Trade-off → Metric..."/>
+    <button onClick={evaluate}>Score My Answer</button><button className="ghost" onClick={()=>{setQi(Math.min(qi+1,allQ.length-1));setAnswer("");setFeedback(null);setSeconds(0);}}>Next Question →</button>
+    {feedback&&<><div className="score">{feedback.score}/100</div><p><b>{feedback.verdict}</b> · {feedback.words} words · {feedback.dimensions.metrics} metrics · {feedback.dimensions.fillers} filler words</p>
+    {["clarity","depth","proof","structure","relevance","communication"].map(k=><div key={k} className="radar"><span style={{textTransform:"capitalize"}}>{k}</span><div className="bar"><i style={{width:feedback.dimensions[k]+"%"}}/></div><b>{feedback.dimensions[k]}</b></div>)}
+    <ul>{feedback.tips.map((t:string)=><li key={t}>{t}</li>)}</ul>
+    <p className="muted">{feedback.dimensions.followUp}</p>
+    <b>Ideal answer outline:</b><ol>{feedback.dimensions.idealOutline.map((o:string)=><li key={o}>{o}</li>)}</ol></>}
+    </>}
    </div>
 
-   <div className="card"><h2>4) System Design Builder</h2><p className="muted">Design for 10M users. Pick components:</p>
+   <div className="card"><h2>3) Coding Round — real test suite</h2>
+    <label>Problem</label><select value={prob.id} onChange={e=>{const p=PROBLEMS.find(x=>x.id===e.target.value)!;setProb(p);setCode(p.starter);setOut("");}}>{PROBLEMS.map(p=><option key={p.id} value={p.id}>{p.title} · {p.level}</option>)}</select>
+    <p className="muted">{prob.prompt} Function name: <code>{prob.fn}</code></p>
+    <textarea style={{minHeight:180,fontFamily:"monospace"}} value={code} onChange={e=>setCode(e.target.value)}/>
+    <button onClick={runTests}>Run Tests ▶</button>{out&&<pre>{out}</pre>}
+   </div>
+
+   <div className="card"><h2>4) System Design — scenario + capacity math</h2>
+    <label>Scenario</label><select value={scenario.name} onChange={e=>{setScenario(SCENARIOS.find(x=>x.name===e.target.value)!);setPicked([]);}}>{SCENARIOS.map(s=><option key={s.name}>{s.name}</option>)}</select>
+    <p className="muted">{scenario.name} at {scenario.scale}. Pick components:</p>
     <div className="checks">{COMPONENTS.map(c=><label key={c}><input type="checkbox" checked={picked.includes(c)} onChange={e=>setPicked(e.target.checked?[...picked,c]:picked.filter(x=>x!==c))}/>{c}</label>)}</div>
     <div className="score">{designScore}%</div><div className="bar"><i style={{width:designScore+"%"}}/></div>
-    <p className="muted">{designScore>=80?"Strong architecture. Now explain failure modes + scaling bottlenecks.":designScore>=50?"Good start. Add cache, queue, rate limit and observability.":"Add load balancer, database, cache and queue first."}</p>
+    <p className="muted">{designScore===100?"✅ Complete architecture. Now: failure modes, hot partitions, cost.":"Missing: "+need.filter(n=>!picked.includes(n)).join(", ")}</p>
+    <label>Daily active users</label><input type="number" value={dau} onChange={e=>setDau(Number(e.target.value))}/>
+    <label>Actions / user / day</label><input type="number" value={acts} onChange={e=>setActs(Number(e.target.value))}/>
+    <p><b>~{cap.avgRps.toLocaleString()} req/s avg · {cap.peakRps.toLocaleString()} peak · {cap.storagePerMonthGB.toLocaleString()} GB/month</b></p>
+    <p className="muted">{cap.note}</p>
    </div>
 
-   <div className="card"><h2>5) RAG Knowledge Search</h2><input value={ragQ} onChange={e=>setRagQ(e.target.value)}/><button onClick={searchRag}>Search Knowledge</button>
-    {rag&&(rag.results.length?rag.results.map((r:any)=><div key={r.title}><h3>{r.title}</h3><p className="muted">{r.text}</p></div>):<p className="muted">No match found. Try: RAG, Kafka, GraphQL, LangGraph, system design.</p>)}
+   <div className="card"><h2>5) STAR Story Coach</h2>
+    <label>Your story in one line</label><input value={story} onChange={e=>setStory(e.target.value)} placeholder="e.g. Cut load time 50% for 500+ users"/>
+    <button onClick={async()=>setStar(await post({action:"star",story}))}>Build STAR Answer</button>
+    {star&&<><p>{star.situation}</p><p>{star.task}</p><p>{star.action}</p><p>{star.result}</p></>}
+    <h2 style={{marginTop:26}}>6) Salary Negotiation Script</h2>
+    <label>Expected package</label><input value={expected} onChange={e=>setExpected(e.target.value)} placeholder="e.g. ₹18–22 LPA"/>
+    <button onClick={async()=>setScript((await post({action:"negotiate",role,expected})).script)}>Generate Script</button>
+    {script.map((s,i)=><p key={i} className="muted">{i+1}. {s}</p>)}
    </div>
 
-   <div className="card"><h2>6) Your Progress</h2>{history.length?history.map((h,i)=><p key={i}>{h.date} — {h.role} @ {h.company}: <b>{h.score}/100</b></p>):<p className="muted">No scored answers yet. Your history saves on this device, free.</p>}
-    <p className="muted">Built by <a href="https://github.com/AmnaKhan1323">Amna Khan</a> • <a href="https://www.linkedin.com/in/amna-khan-38843b204">LinkedIn</a> • <a href="https://amnakhan1323.github.io/Portfolio/">Portfolio</a></p>
+   <div className="card"><h2>7) RAG Knowledge Search</h2>
+    <input value={ragQ} onChange={e=>setRagQ(e.target.value)}/><button onClick={searchRag}>Search Knowledge</button>
+    {rag&&(rag.results.length?rag.results.map((r:any)=><div key={r.title}><h3>{r.title}</h3><p className="muted">{r.text}</p></div>):<p className="muted">No match — this base covers tech/interview topics. Try Node.js, Kafka, RAG, LangGraph, system design.</p>)}
+    <h2 style={{marginTop:26}}>8) Your Progress {history.length?`· avg ${avg}/100`:""}</h2>
+    {history.length?history.map((h,i)=><p key={i}>{h.date} — {h.role} @ {h.company}: <b>{h.score}/100</b></p>):<p className="muted">No scored answers yet. History saves on this device, free.</p>}
    </div>
   </section>
+  <footer>Built by <a href="https://github.com/AmnaKhan1323">Amna Khan</a> · <a href="https://www.linkedin.com/in/amna-khan-38843b204">LinkedIn</a> · <a href="https://amnakhan1323.github.io/Portfolio/">Portfolio</a> · <a href="https://codewithamna.vercel.app">Code with Amna</a></footer>
  </main>;
 }
