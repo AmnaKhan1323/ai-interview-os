@@ -16,12 +16,33 @@ export function scoreAnswer(answer:string,question:string){
  return {score,words,tips,verdict:score>=80?"Interview-ready":score>=60?"Good, polish proof":"Needs depth"};
 }
 export const KB=[
+ {title:"JavaScript",text:"JavaScript is the programming language of the web. It runs in browsers and on servers, uses an event loop for async work, and powers interactive UIs and APIs."},
+ {title:"TypeScript",text:"TypeScript adds static types to JavaScript, catching errors at compile time and making large codebases safer to refactor."},
  {title:"React performance",text:"Memoize expensive renders, virtualize long lists, code-split routes, measure with Profiler and Web Vitals before optimizing."},
+ {title:"Next.js",text:"Next.js is a React framework with server rendering, routing, API routes and image optimization for fast full-stack web apps."},
+ {title:"Node.js",text:"Node.js is a JavaScript runtime built on Chrome's V8 engine. It uses a non-blocking event loop, so one server can handle many concurrent connections. Developers use Node.js with Express or Fastify to build REST APIs, real-time WebSocket services and microservices."},
+ {title:"PostgreSQL",text:"PostgreSQL is a relational database with ACID transactions, indexes, joins and JSONB. Use indexes for hot queries and connection pooling in production."},
+ {title:"Redis",text:"Redis is an in-memory store used for caching, sessions, rate limiting and queues. Set TTLs and plan eviction so memory stays bounded."},
+ {title:"Python and FastAPI",text:"Python is a general-purpose language popular for APIs and AI. FastAPI builds fast, typed Python APIs with automatic OpenAPI docs and async support."},
  {title:"System design basics",text:"Clarify scale, define APIs, choose SQL vs NoSQL, add cache, queue for async work, plan rate limits, retries, observability and failure modes."},
+ {title:"Microservices",text:"Microservices split a system into small independent services with their own data, communicating via APIs or events. They scale independently but add operational complexity."},
  {title:"RAG pipeline",text:"Chunk documents, embed, store in vector database, retrieve top-k, rerank, ground LLM answer with citations, evaluate faithfulness."},
  {title:"Kafka",text:"Producers publish events to topics, partitions give parallelism, consumer groups scale processing, offsets track progress, idempotency prevents duplicates."},
  {title:"GraphQL",text:"Schema-first APIs, resolvers fetch fields, DataLoader prevents N+1, persisted queries and depth limits protect production."},
+ {title:"Docker and Kubernetes",text:"Docker packages apps into containers. Kubernetes schedules and scales those containers, restarts failures and manages rollouts."},
+ {title:"AWS",text:"AWS is Amazon's cloud: EC2 compute, S3 storage, RDS databases, Lambda serverless functions and IAM access control."},
+ {title:"LangChain",text:"LangChain connects LLMs to tools, retrievers and chains so apps can answer from documents and call APIs."},
  {title:"LangGraph agents",text:"Model agent as state graph: nodes do work, edges route, checkpoints persist state, human-in-loop approves risky actions."},
+ {title:"MCP",text:"Model Context Protocol (MCP) standardizes how AI models connect to external tools and data sources through servers."},
 ];
 const STOP=new Set(["how","does","do","what","is","the","a","an","work","works","explain","tell","me","about","in","of","to","and","for"]);
-export function ragSearch(q:string){const terms=q.toLowerCase().split(/\W+/).filter(t=>t&&!STOP.has(t));return KB.map(d=>({title:d.title,text:d.text,score:terms.reduce((n,t)=>n+(d.title.toLowerCase().includes(t)?3:0)+(d.text.toLowerCase().includes(t)?1:0),0)})).filter(d=>d.score>0).sort((a,b)=>b.score-a.score).slice(0,3);}
+function tokens(s:string){return s.toLowerCase().replace(/node\.js/g,"nodejs").replace(/next\.js/g,"nextjs").replace(/react\.js/g,"reactjs").split(/[^a-z0-9+#]+/).filter(Boolean);}
+export function ragSearch(q:string){
+ const terms=[...new Set(tokens(q).filter(t=>!STOP.has(t)))];
+ if(terms.includes("nodejs")&&!terms.includes("node"))terms.push("node");
+ return KB.map(d=>{
+  const titleTokens=new Set(tokens(d.title));const textTokens=new Set(tokens(d.text));
+  const score=terms.reduce((n,t)=>n+(titleTokens.has(t)?5:0)+(textTokens.has(t)?1:0),0);
+  return {title:d.title,text:d.text,score};
+ }).filter(d=>d.score>0).sort((a,b)=>b.score-a.score).slice(0,3);
+}
