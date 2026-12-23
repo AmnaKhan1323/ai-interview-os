@@ -70,7 +70,7 @@ ${deep.coding.map(c=>`- ${c.title} — ${c.pattern}, target ${c.target}. Follow-
  const cap=capacity(dau,acts,2);
  const avg=history.length?Math.round(history.reduce((n,h)=>n+h.score,0)/history.length):0;
  return <main id="top">
-  <nav className="nav"><a className="brand" href="#top">AI Interview OS</a><span className="navlinks"><a href="#autonomous">Autonomous Interview</a><a href="#builder">Custom Builder</a><a href="#screening">Screening</a><a href="#loop">Interview Loop</a><a href="#deep">Role Deep-Dive</a><a href="#live">Live Rounds</a><a href="#coaching">Coaching</a><a href="#knowledge">Knowledge</a></span><a href="https://github.com/AmnaKhan1323/ai-interview-os">GitHub</a></nav>
+  <nav className="nav"><a className="brand" href="#top">AI Interview OS</a><span className="navlinks"><a href="#interview">Interview</a><a href="#companies">For Companies</a><a href="#practice">Practice</a><a href="#results">Results</a></span><a href="https://github.com/AmnaKhan1323/ai-interview-os">GitHub</a></nav>
   <section className="hero"><span className="badge">Autonomous Structured Hiring</span>
   <h1>The entire interview loop. <span>Conducted end to end.</span></h1>
   <p className="sub">Screening, autonomous rounds for 18 tech roles, custom company structures, FAANG-hard DSA and system design — one rubric, enforced pass bars, one decision packet. Candidates advance by clearing the bar. Hiring teams define the structure and read the verdict.</p>
@@ -90,42 +90,10 @@ ${deep.coding.map(c=>`- ${c.title} — ${c.pattern}, target ${c.target}. Follow-
    <div><b>02 · Interview</b><p>18 role loops, pass-to-unlock rounds, voice mock, coding tests, design scoring.</p></div>
    <div><b>03 · Decide</b><p>6-dimension rubric, readiness score, downloadable report and interview kit.</p></div>
   </section>
-  <section className="grid">
+  <section className="group" id="interview">
+   <div className="group-head"><p className="eyebrow">01 · Interview</p><h2>Run the interview</h2><p className="muted">Autonomous end-to-end rounds and the full role loop — pass a round to unlock the next.</p></div>
+   <div className="grid">
    <Autonomous/>
-   <Builder/>
-   <div className="card wide dashboard"><p className="eyebrow">Command Center · {mode==="candidate"?"Candidate":"Hiring Team"} · {level}</p><h2>Readiness Dashboard</h2>
-    <div className="dash">
-     <div><span>Overall readiness</span><b>{readiness}%</b><div className="bar"><i style={{width:readiness+"%"}}/></div></div>
-     <div><span>Resume ↔ JD match</span><b>{data?data.match+"%":"—"}</b><p className="muted">{data?data.verdict:"Run screening"}</p></div>
-     <div><span>{loopRole.name} loop</span><b>{loopPassed}/{LOOP.length}</b><p className="muted">rounds passed</p></div>
-     <div><span>Mock average</span><b>{history.length?avg+"/100":"—"}</b><p className="muted">{history.length} scored answers</p></div>
-     <div><span>Session focus losses</span><b>{focusLoss}</b><p className="muted">tab switches this session (integrity signal)</p></div>
-    </div>
-    <p><b>Next best action:</b> {nextAction}</p>
-    <h3>Hiring console</h3>
-    <p className="muted">Configuration locked: <b>{loopRole.name}</b> · {company} bar · {level} · {LOOP.length} rounds · rubric — Clarity 15%, Depth 25%, Proof 20%, Structure 15%, Relevance 15%, Communication 10%.</p>
-    <button onClick={copyKitLink}>Copy candidate link</button><button className="ghost" onClick={downloadKit}>Download interview kit</button><button className="ghost" onClick={()=>window.print()}>Print scorecard</button>
-    {copied&&<p className="muted" role="status">{copied}</p>}
-   </div>
-   <div className="card wide" id="screening"><p className="eyebrow">Step 01 · Screening</p><h2>Resume + JD Analyzer</h2>
-    <div className="row"><div><label>Role</label><input value={role} onChange={e=>setRole(e.target.value)}/></div>
-    <div><label>Target company</label><select value={company} onChange={e=>setCompany(e.target.value)}>{COMPANIES.map(c=><option key={c.name}>{c.name}</option>)}</select></div></div>
-    <div className="row"><div><label>Your resume text</label><textarea value={resume} onChange={e=>setResume(e.target.value)}/></div>
-    <div><label>Job description</label><textarea value={jd} onChange={e=>setJd(e.target.value)}/></div></div>
-    <button onClick={analyze}>Analyze match</button>
-    {data&&<><div className="row"><div><div className="score">{data.match}%</div><div className="bar"><i style={{width:data.match+"%"}}/></div>
-    <p><b>{data.verdict}</b></p><p className="muted">{data.plan.company} bar ≈ {data.plan.bar}% · {data.plan.focus}<br/>{data.plan.readiness}</p></div>
-    <div>{data.radar.map((r:any)=><div key={r.name} className="radar"><span>{r.name}</span><div className="bar"><i style={{width:r.score+"%"}}/></div><b>{r.score}%</b></div>)}</div></div>
-    <p><b>Matched:</b> {data.matched.map((s:string)=><span className="pill ok" key={s}>{s}</span>)}</p>
-    <p><b>Gaps to close:</b> {data.gaps.length?data.gaps.map((s:string)=><span className="pill gap" key={s}>{s}</span>):"No gaps — you match this JD."}</p>
-    <h3>Your {data.plan.company} round plan</h3>
-    {data.plan.rounds.map((r:any,i:number)=><p key={r.round}><b>{i+1}. {r.round}</b> · {r.minutes} min<br/><span className="muted">{r.prep}</span></p>)}
-    <h3>7 / 30 / 90-day gap-closing plan</h3>
-    {data.learning.map((l:any)=><div key={l.when}><b>{l.when}</b><ul>{l.items.map((i:string)=><li key={i}>{i}</li>)}</ul></div>)}
-    </>}
-   </div>
-
-
    <div className="card wide" id="loop"><p className="eyebrow">Interview Loop · All Rounds</p><h2>Full Interview Loop — {loopRole.name}</h2>
     <p className="muted">Pick any tech role — Frontend, Backend, Full-Stack, AI, ML, Data Science, Data Engineering, DevOps/SRE, QA/SDET, Mobile, Security, Cloud, Product, UX, Blockchain, Embedded, Game Dev and more. Every role gets its own full loop: HR Screen → role-specific OA/coding/deep-dive/design/debug rounds → Behavioral → Managerial → Bar Raiser → Director → HR Final. Pass a round to unlock the next. Progress saves per role on this device.</p>
     <div className="checks">{ROLES.map(rr=><button key={rr.id} className={rr.id===loopRole.id?"":"ghost"} onClick={()=>{setLoopRole(rr);setRole(rr.name);setRoundIdx(0);setRoundQ(0);setRoundAns("");setRoundFb(null);}}>{rr.name}</button>)}</div>
@@ -144,7 +112,34 @@ ${deep.coding.map(c=>`- ${c.title} — ${c.pattern}, target ${c.target}. Follow-
     <ul>{roundFb.tips.map((t:string)=><li key={t}>{t}</li>)}</ul></>}
     <p><b>{loopRole.name} loop progress: {LOOP.filter(r=>passed[loopRole.id+":"+r.id]!==undefined).length}/{LOOP.length} rounds passed</b>{LOOP.every(r=>passed[loopRole.id+":"+r.id]!==undefined)?" — Full loop cleared.":""}</p></>;})()}
    </div>
-
+   </div>
+  </section>
+  <section className="group" id="companies">
+   <div className="group-head"><p className="eyebrow">02 · For Companies</p><h2>Define your structure</h2><p className="muted">Build your exact rounds, questions and pass bars, then issue one candidate link.</p></div>
+   <div className="grid">
+   <Builder/>
+   </div>
+  </section>
+  <section className="group" id="practice">
+   <div className="group-head"><p className="eyebrow">03 · Practice</p><h2>Prepare every round</h2><p className="muted">Screening, role deep-dives, voice mock, coding tests and system design in one place.</p></div>
+   <div className="grid">
+   <div className="card wide" id="screening"><p className="eyebrow">Step 01 · Screening</p><h2>Resume + JD Analyzer</h2>
+    <div className="row"><div><label>Role</label><input value={role} onChange={e=>setRole(e.target.value)}/></div>
+    <div><label>Target company</label><select value={company} onChange={e=>setCompany(e.target.value)}>{COMPANIES.map(c=><option key={c.name}>{c.name}</option>)}</select></div></div>
+    <div className="row"><div><label>Your resume text</label><textarea value={resume} onChange={e=>setResume(e.target.value)}/></div>
+    <div><label>Job description</label><textarea value={jd} onChange={e=>setJd(e.target.value)}/></div></div>
+    <button onClick={analyze}>Analyze match</button>
+    {data&&<><div className="row"><div><div className="score">{data.match}%</div><div className="bar"><i style={{width:data.match+"%"}}/></div>
+    <p><b>{data.verdict}</b></p><p className="muted">{data.plan.company} bar ≈ {data.plan.bar}% · {data.plan.focus}<br/>{data.plan.readiness}</p></div>
+    <div>{data.radar.map((r:any)=><div key={r.name} className="radar"><span>{r.name}</span><div className="bar"><i style={{width:r.score+"%"}}/></div><b>{r.score}%</b></div>)}</div></div>
+    <p><b>Matched:</b> {data.matched.map((s:string)=><span className="pill ok" key={s}>{s}</span>)}</p>
+    <p><b>Gaps to close:</b> {data.gaps.length?data.gaps.map((s:string)=><span className="pill gap" key={s}>{s}</span>):"No gaps — you match this JD."}</p>
+    <h3>Your {data.plan.company} round plan</h3>
+    {data.plan.rounds.map((r:any,i:number)=><p key={r.round}><b>{i+1}. {r.round}</b> · {r.minutes} min<br/><span className="muted">{r.prep}</span></p>)}
+    <h3>7 / 30 / 90-day gap-closing plan</h3>
+    {data.learning.map((l:any)=><div key={l.when}><b>{l.when}</b><ul>{l.items.map((i:string)=><li key={i}>{i}</li>)}</ul></div>)}
+    </>}
+   </div>
    <div className="card wide" id="deep"><p className="eyebrow">Role Deep-Dive Bank · {loopRole.name}</p><h2>{loopRole.name} — Deep Questions &amp; Role Coding</h2>
     <p className="muted">FAANG loops do not stop at DSA + system design: they go deep on the role itself — Next.js/TypeScript/React for frontend, Node/PostgreSQL/Kafka for backend, RAG/LangGraph/MCP for AI, statistics/SQL for data science, and so on for all 18 roles. These {deep.topics.reduce((n,t)=>n+t.questions.length,0)} questions are also injected into the {loopRole.name} technical round above (and the autonomous interview). Pick a question, answer with proof + metric, get scored. Then solve the role coding challenges — real test suites, like the DSA round but on your stack.</p>
     {deep.topics.map(t=><div key={t.topic}><h3>{t.topic}</h3><ol>{t.questions.map(q=><li key={q}><button className="ghost" onClick={()=>{setDeepQ(q);setDeepAns("");setDeepFb(null);}}>Practice</button> {q}</li>)}</ol></div>)}
@@ -161,7 +156,6 @@ ${deep.coding.map(c=>`- ${c.title} — ${c.pattern}, target ${c.target}. Follow-
     <textarea style={{minHeight:160,fontFamily:"monospace"}} value={deepCode||deepProb.starter} onChange={e=>setDeepCode(e.target.value)}/>
     <button onClick={runDeepTests}>Run role tests</button>{deepOut&&<pre>{deepOut}</pre>}</>}
    </div>
-
    <div className="card wide" id="live"><p className="eyebrow">Step 02 · Voice Interview</p><h2>Mock Interview</h2>
     {!data?<p className="muted">Analyzing…</p>:<>
     <p className="muted">Question {qi+1} / {allQ.length} {qi>=data.questions.length?"· Behavioral":"· Technical"} · {Math.floor(seconds/60)}:{String(seconds%60).padStart(2,"0")}</p>
@@ -176,14 +170,12 @@ ${deep.coding.map(c=>`- ${c.title} — ${c.pattern}, target ${c.target}. Follow-
     <b>Ideal answer outline:</b><ol>{feedback.dimensions.idealOutline.map((o:string)=><li key={o}>{o}</li>)}</ol></>}
     </>}
    </div>
-
    <div className="card"><p className="eyebrow">Step 03 · Assessment</p><h2>Coding Round</h2>
     <label>Problem</label><select value={prob.id} onChange={e=>{const p=PROBLEMS.find(x=>x.id===e.target.value)!;setProb(p);setCode(p.starter);setOut("");}}>{PROBLEMS.map(p=><option key={p.id} value={p.id}>{p.title} · {p.level}</option>)}</select>
     <p className="muted">{prob.prompt} Function name: <code>{prob.fn}</code></p><p><span className="pill ok">{(prob as any).pattern}</span><span className="pill gap">Target: {(prob as any).target}</span></p><p className="muted">Interviewer follow-up: {(prob as any).followUp}</p>
     <textarea style={{minHeight:180,fontFamily:"monospace"}} value={code} onChange={e=>setCode(e.target.value)}/>
     <button onClick={runTests}>Run tests</button>{out&&<pre>{out}</pre>}
    </div>
-
    <div className="card"><p className="eyebrow">Step 04 · Architecture</p><h2>System Design</h2>
     <label>Scenario</label><select value={scenario.name} onChange={e=>{setScenario(SCENARIOS.find(x=>x.name===e.target.value)!);setPicked([]);}}>{SCENARIOS.map(s=><option key={s.name}>{s.name}</option>)}</select>
     <p className="muted">{scenario.name} at {scenario.scale}. Pick components:</p>
@@ -195,7 +187,25 @@ ${deep.coding.map(c=>`- ${c.title} — ${c.pattern}, target ${c.target}. Follow-
     <p><b>~{cap.avgRps.toLocaleString()} req/s avg · {cap.peakRps.toLocaleString()} peak · {cap.storagePerMonthGB.toLocaleString()} GB/month</b></p>
     <p className="muted">{cap.note}</p>
    </div>
-
+   </div>
+  </section>
+  <section className="group" id="results">
+   <div className="group-head"><p className="eyebrow">04 · Results & Coaching</p><h2>Read the verdict</h2><p className="muted">Readiness, hiring console, STAR coaching, negotiation and the knowledge base.</p></div>
+   <div className="grid">
+   <div className="card wide dashboard"><p className="eyebrow">Command Center · {mode==="candidate"?"Candidate":"Hiring Team"} · {level}</p><h2>Readiness Dashboard</h2>
+    <div className="dash">
+     <div><span>Overall readiness</span><b>{readiness}%</b><div className="bar"><i style={{width:readiness+"%"}}/></div></div>
+     <div><span>Resume ↔ JD match</span><b>{data?data.match+"%":"—"}</b><p className="muted">{data?data.verdict:"Run screening"}</p></div>
+     <div><span>{loopRole.name} loop</span><b>{loopPassed}/{LOOP.length}</b><p className="muted">rounds passed</p></div>
+     <div><span>Mock average</span><b>{history.length?avg+"/100":"—"}</b><p className="muted">{history.length} scored answers</p></div>
+     <div><span>Session focus losses</span><b>{focusLoss}</b><p className="muted">tab switches this session (integrity signal)</p></div>
+    </div>
+    <p><b>Next best action:</b> {nextAction}</p>
+    <h3>Hiring console</h3>
+    <p className="muted">Configuration locked: <b>{loopRole.name}</b> · {company} bar · {level} · {LOOP.length} rounds · rubric — Clarity 15%, Depth 25%, Proof 20%, Structure 15%, Relevance 15%, Communication 10%.</p>
+    <button onClick={copyKitLink}>Copy candidate link</button><button className="ghost" onClick={downloadKit}>Download interview kit</button><button className="ghost" onClick={()=>window.print()}>Print scorecard</button>
+    {copied&&<p className="muted" role="status">{copied}</p>}
+   </div>
    <div className="card" id="coaching"><p className="eyebrow">Step 05 · Behavioral</p><h2>STAR Story Coach</h2>
     <label>Your story in one line</label><input value={story} onChange={e=>setStory(e.target.value)} placeholder="e.g. Cut load time 50% for 500+ users"/>
     <button onClick={async()=>setStar(await post({action:"star",story}))}>Build STAR answer</button>
@@ -205,12 +215,12 @@ ${deep.coding.map(c=>`- ${c.title} — ${c.pattern}, target ${c.target}. Follow-
     <button onClick={async()=>setScript((await post({action:"negotiate",role,expected})).script)}>Generate script</button>
     {script.map((s,i)=><p key={i} className="muted">{i+1}. {s}</p>)}
    </div>
-
    <div className="card" id="knowledge"><p className="eyebrow">Step 06 · Knowledge Base</p><h2>Knowledge Search (RAG)</h2>
     <input value={ragQ} onChange={e=>setRagQ(e.target.value)}/><button onClick={searchRag}>Search</button>
     {rag&&(rag.results.length?rag.results.map((r:any)=><div key={r.title}><h3>{r.title}</h3><p className="muted">{r.text}</p></div>):<p className="muted">No match in the interview knowledge base. Coverage includes Node.js, Kafka, RAG, LangGraph and system design.</p>)}
     <h2 style={{marginTop:26}}>Your Progress {history.length?`· avg ${avg}/100`:""}</h2>
     {history.length?history.map((h,i)=><p key={i}>{h.date} — {h.role} @ {h.company}: <b>{h.score}/100</b></p>):<p className="muted">Scored answers appear here. Progress is stored on this device.</p>}
+   </div>
    </div>
   </section>
   <footer>AI Interview OS — structured interviews, rubric scoring, clear hire decisions. Created by <a href="https://github.com/AmnaKhan1323">Amna Khan</a> · <a href="https://www.linkedin.com/in/amna-khan-38843b204">LinkedIn</a> · <a href="https://amnakhan1323.github.io/Portfolio/">Portfolio</a> · <a href="https://codewithamna.vercel.app">Code with Amna</a></footer>

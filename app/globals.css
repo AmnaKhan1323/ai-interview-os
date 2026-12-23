@@ -111,3 +111,11 @@ footer{margin-top:44px;padding-top:24px;border-top:1px solid var(--line);color:v
 :focus-visible{outline:3px solid rgba(29,78,216,.35);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar i{transition:none}}
 @media print{.nav,.modebar,.trust,button,.btn{display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
+
+/* Organized groups */
+.group{margin-top:56px;padding-top:36px;border-top:1px solid var(--line)}
+.group-head{max-width:720px;margin-bottom:6px}
+.group-head h2{font-size:30px;letter-spacing:-.02em;margin:0 0 8px}
+.group-head p{margin:0}
+.group .grid{margin-top:24px}
+@media(max-width:820px){.group{margin-top:40px;padding-top:28px}.group-head h2{font-size:25px}.navlinks{gap:14px}}
