@@ -40,6 +40,7 @@ function tokens(s:string){return s.toLowerCase().replace(/node\.js/g,"nodejs").r
 export function ragSearch(q:string){
  const terms=[...new Set(tokens(q).filter(t=>!STOP.has(t)))];
  if(terms.includes("nodejs")&&!terms.includes("node"))terms.push("node");
+ if(terms.includes("node")&&!terms.includes("nodejs"))terms.push("nodejs");
  return KB.map(d=>{
   const titleTokens=new Set(tokens(d.title));const textTokens=new Set(tokens(d.text));
   const score=terms.reduce((n,t)=>n+(titleTokens.has(t)?5:0)+(textTokens.has(t)?1:0),0);
