@@ -1,4 +1,4 @@
-# AI Interview OS 🚀
+# AI Interview OS
 
 **Your personal interview coach — resume + JD in, interview-ready out.**
 Built by [Amna Khan](https://github.com/AmnaKhan1323) · [LinkedIn](https://www.linkedin.com/in/amna-khan-38843b204) · [Portfolio](https://amnakhan1323.github.io/Portfolio/)
@@ -29,3 +29,9 @@ docker compose up            # web + FastAPI agent + Postgres + Redis
 - `GET /api/rag?q=kafka` · `GET /api/health`
 ## Every tech role, full interview loop
 Frontend, Backend, Full-Stack, AI Engineer, ML Engineer, Data Scientist, Data Engineer, Data Analyst, DevOps/SRE, QA/SDET, Mobile, Security, Cloud Architect, Product Manager, UI/UX, Blockchain/Web3, Embedded, Game Developer — each with its own loop (HR screen → role-specific OA/coding/deep-dive/design/debug → behavioral → managerial → bar raiser → director → HR final), pass-to-unlock progression and per-role saved progress.
+
+## Enterprise workspace (latest)
+- **Candidate / Hiring-team modes** with level calibration (SDE-1 → Principal pass bars)
+- **Readiness dashboard** — weighted match + loop progress + mock average, next-best-action, session focus-loss (tab-switch) integrity signal
+- **Hiring console** — copy a pre-configured candidate link (role/company/level in URL), download a full interview kit (loop, questions, rubric weights), print scorecard
+- Organized single workspace: Screening → Interview Loop → Live Rounds → Coaching → Knowledge, sticky section nav, accessible focus states, reduced-motion and print styles
