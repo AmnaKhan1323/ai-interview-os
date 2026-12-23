@@ -1,5 +1,6 @@
 import type {Round} from "./rounds";
 import {ROUNDS} from "./rounds";
+import {ROLE_DEEP} from "./role-deep";
 export type RoleLoop={id:string;name:string;icon:string;tagline:string;skills:string[];rounds:Round[]};
 const R=(id:string,name:string,icon:string,minutes:number,pass:number,focus:string,questions:string[],tips:string[]):Round=>({id,name,icon,minutes,pass,focus,questions,tips});
 const shared=(ids:string[])=>ROUNDS.filter(r=>ids.includes(r.id));
@@ -124,4 +125,16 @@ R("ga-design","Game System Design","🏗️",45,70,"Live service, matchmaking, e
 R("ga-debug","Debugging Round","🐛",45,65,"Frame drops, crashes, desync",["Frame drops only in one level — profile.","Multiplayer desync after 10 minutes.","Crash on low-end Android only."],["Capture + reproduce.","Bisect content vs code."]),
 ...tail()]},
 ];
+// Inject role-specific deep questions (Next.js/TypeScript/React/Node/AI/ML/DS/…)
+// into each role's technical deep-dive round so loop + autonomous interviews ask them.
+for(const role of ROLES){
+ role.rounds=role.rounds.map(r=>({...r,questions:[...r.questions],tips:[...r.tips]}));
+ const deep=ROLE_DEEP[role.id];
+ if(deep){
+  const idx=role.rounds.findIndex(r=>/deep-dive|technical|case study|portfolio|statistics|sql deep|architecture|research/i.test(r.name));
+  const target=role.rounds[idx>=0?idx:Math.min(3,role.rounds.length-1)];
+  target.questions.push(...deep.topics.flatMap(t=>t.questions.map(q=>`[${t.topic}] ${q}`)));
+  target.focus=target.focus+" · Deep bank: "+deep.topics.map(t=>t.topic).join(", ");
+ }
+}
 export function loopFor(role:RoleLoop):Round[]{return role.rounds;}

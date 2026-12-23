@@ -3,7 +3,9 @@ import {useEffect,useRef,useState} from "react";
 import {COMPANIES,PROBLEMS,SCENARIOS,capacity} from "@/lib/advanced";
 import {ROUNDS} from "@/lib/rounds";
 import {ROLES} from "@/lib/roles";
+import {deepFor,DEEP_QUESTION_COUNT,DEEP_CODING_COUNT} from "@/lib/role-deep";
 import Autonomous from "./autonomous";
+import Builder from "./builder";
 const SAMPLE_RESUME="Amna Khan, Full-Stack Software Engineer, 3 years. React Next.js TypeScript Node.js Python FastAPI PostgreSQL Redis Kafka Docker Kubernetes AWS GraphQL Microservices RAG Vector Database LangChain LangGraph MCP System Design. Built production products used by 500+ users across 35+ countries, cut bundle 40%, load time 50%.";
 const SAMPLE_JD="Full-Stack Engineer: React, Next.js, TypeScript, Node.js, PostgreSQL, Redis, GraphQL, Microservices, Kafka, Docker, Kubernetes, AWS, RAG, LangChain, LangGraph, MCP, System Design, Testing, CI/CD.";
 const COMPONENTS=["Load Balancer","API Gateway","Auth","PostgreSQL","Redis Cache","Kafka Queue","Object Storage","CDN","Rate Limiter","Observability","Database Sharding","Read Replicas","Search Index","WebSockets","Distributed Lock"];
@@ -19,13 +21,20 @@ export default function Home(){
  const [dau,setDau]=useState(10000000);const [acts,setActs]=useState(20);
  const [seconds,setSeconds]=useState(0);const timer=useRef<any>(null);
  const [mode,setMode]=useState<"candidate"|"hiring">("candidate");const [level,setLevel]=useState("SDE-2 / Mid-level");const [focusLoss,setFocusLoss]=useState(0);const [copied,setCopied]=useState("");
- const [loopRole,setLoopRole]=useState(ROLES[2]);const LOOP=loopRole.rounds;const [roundIdx,setRoundIdx]=useState(0);const [roundQ,setRoundQ]=useState(0);const [roundAns,setRoundAns]=useState("");const [roundFb,setRoundFb]=useState<any>(null);const [passed,setPassed]=useState<Record<string,number>>({});
+ const [loopRole,setLoopRole]=useState(ROLES[2]);const [deepQ,setDeepQ]=useState("");const [deepAns,setDeepAns]=useState("");const [deepFb,setDeepFb]=useState<any>(null);const [deepProbId,setDeepProbId]=useState("");const [deepCode,setDeepCode]=useState("");const [deepOut,setDeepOut]=useState("");const LOOP=loopRole.rounds;const [roundIdx,setRoundIdx]=useState(0);const [roundQ,setRoundQ]=useState(0);const [roundAns,setRoundAns]=useState("");const [roundFb,setRoundFb]=useState<any>(null);const [passed,setPassed]=useState<Record<string,number>>({});
  useEffect(()=>{try{setPassed(JSON.parse(localStorage.getItem("aios-role-rounds")||"{}"))}catch{}
   const q=new URLSearchParams(location.search);const r=ROLES.find(x=>x.id===q.get("role"));if(r){setLoopRole(r);setRole(r.name);}
   if(q.get("company"))setCompany(q.get("company")!);if(q.get("level"))setLevel(q.get("level")!);if(q.get("mode")==="hiring")setMode("hiring");
   const onVis=()=>{if(document.hidden)setFocusLoss(n=>n+1)};document.addEventListener("visibilitychange",onVis);return()=>document.removeEventListener("visibilitychange",onVis);},[]);
  async function scoreRound(){const r=LOOP[roundIdx];const d=await post({action:"score",answer:roundAns,question:r.questions[roundQ]});setRoundFb(d);
   if(d.score>=r.pass){const k=loopRole.id+":"+r.id;const np={...passed,[k]:Math.max(passed[k]||0,d.score)};setPassed(np);localStorage.setItem("aios-role-rounds",JSON.stringify(np));}}
+ const deep=deepFor(loopRole.id);const deepProb=deep.coding.find(c=>c.id===deepProbId)||deep.coding[0];
+ async function scoreDeep(){if(!deepQ)return;setDeepFb(await post({action:"score",answer:deepAns,question:deepQ}));}
+ function runDeepTests(){if(!deepProb)return;try{const fn=new Function((deepCode||deepProb.starter)+";return "+deepProb.fn+";")();
+   const lines=deepProb.tests.map((t:any,i:number)=>{let got;try{got=fn(...JSON.parse(JSON.stringify(t.args)));}catch(e:any){return `Test ${i+1}: ERROR ${e.message}`;}
+    return `Test ${i+1}: ${eq(got,t.expected)?"PASS":"FAIL"}  expected ${JSON.stringify(t.expected)}  got ${JSON.stringify(got)}`;});
+   setDeepOut(lines.join("\n")+"\n"+(lines.every((l:string)=>l.includes("PASS"))?"All tests passed — now explain complexity + follow-up out loud.":"Fix the failing case, then re-run."));
+  }catch(e:any){setDeepOut("Error: "+e.message);}}
  useEffect(()=>{try{setHistory(JSON.parse(localStorage.getItem("aios-history")||"[]"))}catch{}},[]);
  useEffect(()=>{analyze();},[]); // eslint-disable-line
  async function post(body:any){const r=await fetch("/api/interview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return r.json();}
@@ -48,7 +57,12 @@ export default function Home(){
  const loopPassed=LOOP.filter(r=>passed[loopRole.id+":"+r.id]!==undefined).length;
  const readiness=Math.round(((data?.match||0)*0.4)+((LOOP.length?loopPassed/LOOP.length*100:0)*0.35)+((history.length?history.reduce((n,h)=>n+h.score,0)/history.length:0)*0.25));
  const nextAction=!data?"Run screening analysis":data.gaps.length?`Close top gap: ${data.gaps[0]}`:loopPassed<LOOP.length?`Continue ${loopRole.name} loop — round ${loopPassed+1} of ${LOOP.length}`:"Loop cleared — do a timed mock and export the scorecard";
- function kitText(){return `# Interview Kit — ${loopRole.name} (${level}) @ ${company}\n\n## Loop (${LOOP.length} rounds, pass bar ${levelBar}+ at this level)\n${LOOP.map((r,i)=>`${i+1}. ${r.name} — ${r.minutes} min — pass ≥ ${Math.max(r.pass,levelBar-5)}\n   Focus: ${r.focus}\n   Questions:\n${r.questions.map(q=>"   - "+q).join("\n")}`).join("\n")}\n\n## Scorecard rubric\n- Clarity 15% · Depth 25% · Proof / metrics 20% · Structure 15% · Relevance 15% · Communication 10%\n- Hire signal: every round at/above bar + no round below 60.\n\nGenerated by AI Interview OS — by Amna Khan. Scoring is a transparent deterministic rubric (free demo, no LLM key).`;}
+ function kitText(){return `# Interview Kit — ${loopRole.name} (${level}) @ ${company}\n\n## Loop (${LOOP.length} rounds, pass bar ${levelBar}+ at this level)\n${LOOP.map((r,i)=>`${i+1}. ${r.name} — ${r.minutes} min — pass ≥ ${Math.max(r.pass,levelBar-5)}\n   Focus: ${r.focus}\n   Questions:\n${r.questions.map(q=>"   - "+q).join("\n")}`).join("\n")}\n\n## Role deep-dive bank (${loopRole.name})
+${deep.topics.map(t=>`### ${t.topic}\n${t.questions.map(q=>"- "+q).join("\n")}`).join("\n")}
+### Role coding challenges (runnable, with tests)
+${deep.coding.map(c=>`- ${c.title} — ${c.pattern}, target ${c.target}. Follow-up: ${c.followUp}`).join("\n")}
+
+## Scorecard rubric\n- Clarity 15% · Depth 25% · Proof / metrics 20% · Structure 15% · Relevance 15% · Communication 10%\n- Hire signal: every round at/above bar + no round below 60.\n\nGenerated by AI Interview OS — by Amna Khan. Scoring is a transparent deterministic rubric (free demo, no LLM key).`;}
  async function copyKitLink(){const u=new URL(location.href);u.searchParams.set("role",loopRole.id);u.searchParams.set("company",company);u.searchParams.set("level",level);u.searchParams.set("mode",mode);
   try{await navigator.clipboard.writeText(u.toString());setCopied("Candidate link copied — share it and the loop opens pre-configured.");}catch{setCopied(u.toString());}}
  function downloadKit(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([kitText()],{type:"text/markdown"}));a.download="interview-kit.md";a.click();}
@@ -56,7 +70,7 @@ export default function Home(){
  const cap=capacity(dau,acts,2);
  const avg=history.length?Math.round(history.reduce((n,h)=>n+h.score,0)/history.length):0;
  return <main id="top">
-  <nav className="nav"><a className="brand" href="#top">AI Interview OS</a><span className="navlinks"><a href="#autonomous">Autonomous Interview</a><a href="#screening">Screening</a><a href="#loop">Interview Loop</a><a href="#live">Live Rounds</a><a href="#coaching">Coaching</a><a href="#knowledge">Knowledge</a></span><a href="https://github.com/AmnaKhan1323/ai-interview-os">GitHub</a></nav>
+  <nav className="nav"><a className="brand" href="#top">AI Interview OS</a><span className="navlinks"><a href="#autonomous">Autonomous Interview</a><a href="#builder">Custom Builder</a><a href="#screening">Screening</a><a href="#loop">Interview Loop</a><a href="#deep">Role Deep-Dive</a><a href="#live">Live Rounds</a><a href="#coaching">Coaching</a><a href="#knowledge">Knowledge</a></span><a href="https://github.com/AmnaKhan1323/ai-interview-os">GitHub</a></nav>
   <section className="hero"><span className="badge">Structured Hiring Platform · Built by Amna Khan</span>
   <h1>One workspace for the <span>entire interview loop.</span></h1>
   <p className="sub">Screen a resume against a JD, run every round for 18 tech roles — HR, assessment, DSA, technical, LLD, system design, debugging, behavioral, managerial, bar raiser, director and HR final — and export a scorecard. Built for candidates preparing seriously and hiring teams that want a consistent, rubric-based loop.</p>
@@ -66,7 +80,7 @@ export default function Home(){
    <label className="inline">Level <select value={level} onChange={e=>setLevel(e.target.value)}><option>SDE-1 / Entry</option><option>SDE-2 / Mid-level</option><option>Senior / Staff-track</option><option>Principal / Leadership</option></select></label>
   </div>
   <p className="muted">{mode==="candidate"?"Your path: screening → role loop → live rounds → coaching → exportable report. Pass each round to unlock the next.":"Hiring path: pick role, company bar and level below, copy a pre-configured candidate link, download the interview kit, and score every round on the same rubric."} Pass bar at {level}: <b>{levelBar}/100</b>.</p>
-  <div className="stats"><div><b>6</b><span>company playbooks</span></div><div><b>{PROBLEMS.length}</b><span>FAANG-hard coding problems + tests</span></div><div><b>{SCENARIOS.length}</b><span>advanced design scenarios</span></div><div><b>{ROLES.length}</b><span>tech roles, full loops</span></div><div><b>30</b><span>2027 skills tracked</span></div></div>
+  <div className="stats"><div><b>6</b><span>company playbooks</span></div><div><b>{PROBLEMS.length}</b><span>FAANG-hard coding problems + tests</span></div><div><b>{SCENARIOS.length}</b><span>advanced design scenarios</span></div><div><b>{ROLES.length}</b><span>tech roles, full loops</span></div><div><b>{DEEP_QUESTION_COUNT}</b><span>role deep-dive questions</span></div><div><b>{PROBLEMS.length+DEEP_CODING_COUNT}</b><span>coding problems with tests</span></div><div><b>30</b><span>2027 skills tracked</span></div></div>
   <a className="btn" href="#screening">Start screening</a><a className="btn ghost" href="#loop">Open interview loop</a><button className="ghost" onClick={downloadReport}>Download report</button>
   <div className="trust"><span>No sign-up</span><span>Progress stays on this device</span><span>Transparent rubric scoring</span><span>Exportable scorecard &amp; kit</span><span>Free to use</span></div>
   <p className="muted">Next.js • TypeScript • React • Node APIs • GraphQL • RAG • Python/FastAPI agent • LangGraph • MCP • Kafka • Docker • Kubernetes • AWS-ready infra</p></section>
@@ -78,6 +92,7 @@ export default function Home(){
   </section>
   <section className="grid">
    <Autonomous/>
+   <Builder/>
    <div className="card wide dashboard"><p className="eyebrow">Command Center · {mode==="candidate"?"Candidate":"Hiring Team"} · {level}</p><h2>Readiness Dashboard</h2>
     <div className="dash">
      <div><span>Overall readiness</span><b>{readiness}%</b><div className="bar"><i style={{width:readiness+"%"}}/></div></div>
@@ -128,6 +143,23 @@ export default function Home(){
     <p><b>{roundFb.score>=r.pass?"Round passed — next round unlocked.":"Below bar ("+r.pass+") — use tips below and retry."}</b> · {roundFb.verdict}</p>
     <ul>{roundFb.tips.map((t:string)=><li key={t}>{t}</li>)}</ul></>}
     <p><b>{loopRole.name} loop progress: {LOOP.filter(r=>passed[loopRole.id+":"+r.id]!==undefined).length}/{LOOP.length} rounds passed</b>{LOOP.every(r=>passed[loopRole.id+":"+r.id]!==undefined)?" — Full loop cleared.":""}</p></>;})()}
+   </div>
+
+   <div className="card wide" id="deep"><p className="eyebrow">Role Deep-Dive Bank · {loopRole.name}</p><h2>{loopRole.name} — Deep Questions &amp; Role Coding</h2>
+    <p className="muted">FAANG loops do not stop at DSA + system design: they go deep on the role itself — Next.js/TypeScript/React for frontend, Node/PostgreSQL/Kafka for backend, RAG/LangGraph/MCP for AI, statistics/SQL for data science, and so on for all 18 roles. These {deep.topics.reduce((n,t)=>n+t.questions.length,0)} questions are also injected into the {loopRole.name} technical round above (and the autonomous interview). Pick a question, answer with proof + metric, get scored. Then solve the role coding challenges — real test suites, like the DSA round but on your stack.</p>
+    {deep.topics.map(t=><div key={t.topic}><h3>{t.topic}</h3><ol>{t.questions.map(q=><li key={q}><button className="ghost" onClick={()=>{setDeepQ(q);setDeepAns("");setDeepFb(null);}}>Practice</button> {q}</li>)}</ol></div>)}
+    {deepQ&&<><h3>Practice: {deepQ}</h3>
+    <label>Your answer (result first, trade-off, metric)</label>
+    <textarea value={deepAns} onChange={e=>setDeepAns(e.target.value)} placeholder="Production example → hard problem → trade-off → measurable result..."/>
+    <button onClick={scoreDeep}>Score deep answer</button>
+    {deepFb&&<><div className="score">{deepFb.score}/100</div><p><b>{deepFb.verdict}</b></p><ul>{deepFb.tips.map((t:string)=><li key={t}>{t}</li>)}</ul></>}</>}
+    <h3>Role coding challenges — {loopRole.name}</h3>
+    {deepProb&&<><label>Challenge</label><select value={deepProb.id} onChange={e=>{const c=deep.coding.find(x=>x.id===e.target.value)!;setDeepProbId(c.id);setDeepCode(c.starter);setDeepOut("");}}>{deep.coding.map(c=><option key={c.id} value={c.id}>{c.title} · {c.level}</option>)}</select>
+    <p className="muted">{deepProb.prompt} Function name: <code>{deepProb.fn}</code></p>
+    <p><span className="pill ok">{deepProb.pattern}</span><span className="pill gap">Target: {deepProb.target}</span></p>
+    <p className="muted">Interviewer follow-up: {deepProb.followUp}</p>
+    <textarea style={{minHeight:160,fontFamily:"monospace"}} value={deepCode||deepProb.starter} onChange={e=>setDeepCode(e.target.value)}/>
+    <button onClick={runDeepTests}>Run role tests</button>{deepOut&&<pre>{deepOut}</pre>}</>}
    </div>
 
    <div className="card wide" id="live"><p className="eyebrow">Step 02 · Voice Interview</p><h2>Mock Interview</h2>
