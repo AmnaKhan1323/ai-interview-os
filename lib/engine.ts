@@ -1,9 +1,9 @@
 export const SKILLS=["JavaScript","TypeScript","React","Next.js","Node.js","PostgreSQL","Redis","Python","FastAPI","GraphQL","Microservices","Kafka","Docker","Kubernetes","AWS","RAG","Vector Database","LangChain","LangGraph","MCP","System Design","REST APIs","WebSockets","CI/CD","Testing","Tailwind CSS","Prisma","Express","LLM","AI Agents"];
 export function extractSkills(text:string){const t=" "+text.toLowerCase()+" ";return SKILLS.filter(s=>{const names=[s.toLowerCase()];if(s==="Next.js")names.push("nextjs");if(s==="Node.js")names.push("nodejs","node");if(s==="React")names.push("reactjs");return names.some(n=>new RegExp("(?<![a-z0-9])"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![a-z0-9])").test(t));});}
 export function questionsFor(skills:string[],role:string,company:string){
- const base=[`Tell me about yourself for this ${role} role${company?` at ${company}`:""}.`,`Explain a production project you built end-to-end. What broke, and how did you fix it?`,`Design a scalable system for 10 million users. Walk through APIs, database, cache, queue and failure handling.`];
+ const base=[`Tell me about yourself for this ${role} role${company?` at ${company}`:""}.`,`Explain a production project you built end-to-end. What broke, and how did you fix it?`,`Design a multi-region rate limiter or payment ledger at FAANG depth: capacity math, consistency, hot partitions, exactly-once, failure modes, cost.`];
  const per=skills.slice(0,8).map(s=>`Deep dive: How have you used ${s} in production? Give one hard problem, your trade-off, and measurable result.`);
- return [...base,...per,"Write code: given an array, return two indices whose values add to target. Explain complexity.","What will you learn in the next 90 days, and how will you prove it?"];
+ return [...base,...per,"Hard coding: median of two sorted arrays in O(log min(m,n)), or LRU cache O(1) then LFU. State pattern, complexity, edge cases, follow-up.","What will you learn in the next 90 days, and how will you prove it?"];
 }
 export function scoreAnswer(answer:string,question:string){
  const words=answer.trim().split(/\s+/).filter(Boolean).length;
@@ -36,7 +36,8 @@ export const KB=[
  {title:"MCP",text:"Model Context Protocol (MCP) standardizes how AI models connect to external tools and data sources through servers."},
  {title:"Behavioral STAR answers",text:"Use STAR: Situation, Task, Action, Result. Lead with the result metric, keep it under two minutes, and prepare stories for conflict, failure, ownership and ambiguity."},
  {title:"Salary negotiation",text:"Anchor on the role band and your expected range, stay silent after your number, trade base against joining bonus or equity, and get the final offer in writing."},
- {title:"DSA patterns",text:"Core patterns: hashmap for lookups, two pointers on sorted arrays, sliding window for subarrays, BFS for shortest path, DFS for trees and graphs, heap for top K, binary search on answer."},
+ {title:"Advanced DSA patterns",text:"FAANG hard patterns: two heaps for median stream, monotonic stack and deque for next-greater and sliding window maximum, bidirectional BFS for word ladder, topological sort for alien dictionary and course schedule, binary search on partition for median of two sorted arrays, DP for regex matching and edit distance, hashmap plus doubly linked list for LRU and LFU cache, DFS memoization on DAG for longest increasing path in matrix."},
+ {title:"Advanced system design",text:"FAANG system design deep dives: multi-region rate limiter accuracy versus latency, payment ledger exactly-once with idempotency keys and outbox, Google Drive chunking dedupe and delta sync, news feed fanout hybrid for celebrity hot partitions, ticket booking zero oversell with seat hold TTL, metrics pipeline cardinality and late events, consistent hashing, sharding, replication, failover and cost."},
  {title:"Capacity estimation",text:"Estimate requests per second from daily users times actions divided by 86400, plan peak at 3x average, and size storage from payload times writes times retention days."},
 ];
 const STOP=new Set(["how","does","do","what","is","the","a","an","work","works","explain","tell","me","about","in","of","to","and","for"]);

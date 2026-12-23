@@ -4,11 +4,11 @@
 Built by [Amna Khan](https://github.com/AmnaKhan1323) · [LinkedIn](https://www.linkedin.com/in/amna-khan-38843b204) · [Portfolio](https://amnakhan1323.github.io/Portfolio/)
 
 ## What it does (100% free, no sign-up) — Advanced Edition
-Company playbooks (Google/Amazon/Microsoft/Meta/Netflix/Startup) with round-by-round prep plans · skill radar · recruiter scorecard · 7/30/90-day gap plan · mock interview with voice + timer + 6-dimension scoring · 6 coding problems with a real test suite · 4 system-design scenarios with capacity calculator · STAR story coach · salary-negotiation script · downloadable report
+Company playbooks (Google/Amazon/Microsoft/Meta/Netflix/Startup) with round-by-round prep plans · skill radar · recruiter scorecard · 7/30/90-day gap plan · mock interview with voice + timer + 6-dimension scoring · 15 FAANG-hard coding problems (LRU/LFU, median of two sorted arrays, word ladder, alien dictionary, regex DP, two-heaps median stream…) with a real test suite, pattern + target complexity + interviewer follow-up each · 12 advanced system-design scenarios (multi-region rate limiter, exactly-once payment ledger, Drive sync, feed fanout, flash-sale booking, metrics pipeline…) with deep-dive questions + capacity calculator · STAR story coach · salary-negotiation script · downloadable report
 1. **Resume + JD Analyzer** — skill match %, matched skills, exact gaps to learn next
 2. **Mock Interview** — questions generated from *your* JD skills, listen (text-to-speech), speak your answer (speech recognition), instant score /100 with coaching tips
-3. **Coding Round** — live JavaScript runner in the browser
-4. **System Design Builder** — pick architecture components, get scored
+3. **Coding Round (FAANG Hard)** — 15 hard problems, live JavaScript runner with per-test PASS/FAIL in the browser
+4. **System Design Builder (advanced)** — 12 FAANG-depth scenarios, pick architecture components, get scored, answer deep-dive questions
 5. **RAG Knowledge Search** — grounded answers from a curated interview knowledge base
 6. **Progress History** — saved on-device, no account needed
 

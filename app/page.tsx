@@ -6,7 +6,7 @@ import {ROLES} from "@/lib/roles";
 import Autonomous from "./autonomous";
 const SAMPLE_RESUME="Amna Khan, Full-Stack Software Engineer, 3 years. React Next.js TypeScript Node.js Python FastAPI PostgreSQL Redis Kafka Docker Kubernetes AWS GraphQL Microservices RAG Vector Database LangChain LangGraph MCP System Design. Built production products used by 500+ users across 35+ countries, cut bundle 40%, load time 50%.";
 const SAMPLE_JD="Full-Stack Engineer: React, Next.js, TypeScript, Node.js, PostgreSQL, Redis, GraphQL, Microservices, Kafka, Docker, Kubernetes, AWS, RAG, LangChain, LangGraph, MCP, System Design, Testing, CI/CD.";
-const COMPONENTS=["Load Balancer","API Gateway","Auth","PostgreSQL","Redis Cache","Kafka Queue","Object Storage","CDN","Rate Limiter","Observability"];
+const COMPONENTS=["Load Balancer","API Gateway","Auth","PostgreSQL","Redis Cache","Kafka Queue","Object Storage","CDN","Rate Limiter","Observability","Database Sharding","Read Replicas","Search Index","WebSockets","Distributed Lock"];
 const eq=(a:any,b:any)=>JSON.stringify(a)===JSON.stringify(b);
 export default function Home(){
  const [resume,setResume]=useState(SAMPLE_RESUME);const [jd,setJd]=useState(SAMPLE_JD);const [role,setRole]=useState("Full-Stack Engineer");const [company,setCompany]=useState("Google");
@@ -66,7 +66,7 @@ export default function Home(){
    <label className="inline">Level <select value={level} onChange={e=>setLevel(e.target.value)}><option>SDE-1 / Entry</option><option>SDE-2 / Mid-level</option><option>Senior / Staff-track</option><option>Principal / Leadership</option></select></label>
   </div>
   <p className="muted">{mode==="candidate"?"Your path: screening → role loop → live rounds → coaching → exportable report. Pass each round to unlock the next.":"Hiring path: pick role, company bar and level below, copy a pre-configured candidate link, download the interview kit, and score every round on the same rubric."} Pass bar at {level}: <b>{levelBar}/100</b>.</p>
-  <div className="stats"><div><b>6</b><span>company playbooks</span></div><div><b>{PROBLEMS.length}</b><span>coding problems + tests</span></div><div><b>{SCENARIOS.length}</b><span>design scenarios</span></div><div><b>{ROLES.length}</b><span>tech roles, full loops</span></div><div><b>30</b><span>2027 skills tracked</span></div></div>
+  <div className="stats"><div><b>6</b><span>company playbooks</span></div><div><b>{PROBLEMS.length}</b><span>FAANG-hard coding problems + tests</span></div><div><b>{SCENARIOS.length}</b><span>advanced design scenarios</span></div><div><b>{ROLES.length}</b><span>tech roles, full loops</span></div><div><b>30</b><span>2027 skills tracked</span></div></div>
   <a className="btn" href="#screening">Start screening</a><a className="btn ghost" href="#loop">Open interview loop</a><button className="ghost" onClick={downloadReport}>Download report</button>
   <div className="trust"><span>No sign-up</span><span>Progress stays on this device</span><span>Transparent rubric scoring</span><span>Exportable scorecard &amp; kit</span><span>Free to use</span></div>
   <p className="muted">Next.js • TypeScript • React • Node APIs • GraphQL • RAG • Python/FastAPI agent • LangGraph • MCP • Kafka • Docker • Kubernetes • AWS-ready infra</p></section>
@@ -147,7 +147,7 @@ export default function Home(){
 
    <div className="card"><p className="eyebrow">Step 03 · Assessment</p><h2>Coding Round</h2>
     <label>Problem</label><select value={prob.id} onChange={e=>{const p=PROBLEMS.find(x=>x.id===e.target.value)!;setProb(p);setCode(p.starter);setOut("");}}>{PROBLEMS.map(p=><option key={p.id} value={p.id}>{p.title} · {p.level}</option>)}</select>
-    <p className="muted">{prob.prompt} Function name: <code>{prob.fn}</code></p>
+    <p className="muted">{prob.prompt} Function name: <code>{prob.fn}</code></p><p><span className="pill ok">{(prob as any).pattern}</span><span className="pill gap">Target: {(prob as any).target}</span></p><p className="muted">Interviewer follow-up: {(prob as any).followUp}</p>
     <textarea style={{minHeight:180,fontFamily:"monospace"}} value={code} onChange={e=>setCode(e.target.value)}/>
     <button onClick={runTests}>Run tests</button>{out&&<pre>{out}</pre>}
    </div>
@@ -157,7 +157,7 @@ export default function Home(){
     <p className="muted">{scenario.name} at {scenario.scale}. Pick components:</p>
     <div className="checks">{COMPONENTS.map(c=><label key={c}><input type="checkbox" checked={picked.includes(c)} onChange={e=>setPicked(e.target.checked?[...picked,c]:picked.filter(x=>x!==c))}/>{c}</label>)}</div>
     <div className="score">{designScore}%</div><div className="bar"><i style={{width:designScore+"%"}}/></div>
-    <p className="muted">{designScore===100?"Complete architecture. Now: failure modes, hot partitions, cost.":"Missing: "+need.filter(n=>!picked.includes(n)).join(", ")}</p>
+    <p className="muted">{designScore===100?"Core architecture complete — now answer the deep dives below.":"Missing: "+need.filter(n=>!picked.includes(n)).join(", ")}</p><b>FAANG deep-dive questions:</b><ol>{((scenario as any).deepDive||[]).map((q:string)=><li key={q} className="muted">{q}</li>)}</ol>
     <label>Daily active users</label><input type="number" value={dau} onChange={e=>setDau(Number(e.target.value))}/>
     <label>Actions / user / day</label><input type="number" value={acts} onChange={e=>setActs(Number(e.target.value))}/>
     <p><b>~{cap.avgRps.toLocaleString()} req/s avg · {cap.peakRps.toLocaleString()} peak · {cap.storagePerMonthGB.toLocaleString()} GB/month</b></p>
