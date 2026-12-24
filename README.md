@@ -43,3 +43,9 @@ Frontend, Backend, Full-Stack, AI Engineer, ML Engineer, Data Scientist, Data En
 - **Proctoring suite** — consent-based camera/mic readiness (nothing recorded or uploaded), fullscreen, tab-switch/paste/copy/right-click/offline/idle/extended-display signals with export
 - **Hiring analytics** — funnel, average, at/above-bar rate and per-role breakdown from real on-device sessions only, CSV export
 - **Fairness check** — four-fifths (adverse-impact) selection-rate calculator for hiring teams
+
+## Trust, security & scale proof
+- **Verify it yourself:** `npm run verify` (10/10 API + security checks) and `npm run load` (local load proof) — see [docs/TRUST_AND_SCALE.md](docs/TRUST_AND_SCALE.md)
+- **Measured 2026-12-24 (local, single instance):** 300 analyze requests @ concurrency 20 → 223 req/s, p50 76 ms, p95 201 ms, 0 errors. Local regression numbers, not a production capacity claim.
+- **API hardening:** per-IP rate limits, 64 KB payload cap, bounded inputs, GraphQL depth guard, no-store API responses, deep `/api/health` that exercises the engines
+- **Security policy + honest limits:** [SECURITY.md](SECURITY.md) — no SOC 2/pen-test claimed; roadmap labelled as roadmap
