@@ -42,7 +42,7 @@ export default function Enterprise({role,roleId,company,level}:{role:string;role
    setRetention(localStorage.getItem("aios-retention-days")||"90");
   }catch{}
  }
- useEffect(()=>{refresh();fetch("/api/health").then(r=>r.json()).then(h=>setHealth(h.ok?`Live engine healthy · v${h.version} · scoring, skills and retrieval checks passing · ${h.latencyMs} ms`:"Engine check reported a problem")).catch(()=>setHealth("Health check unreachable"));
+ useEffect(()=>{refresh();fetch("/api/health").then(r=>r.json()).then(h=>setHealth(h.ok?`Live engine healthy · v${h.version} · scoring, skills and retrieval checks passing · ${h.latencyMs} ms`:"Engine check reported a problem")).catch(async()=>{const {clientHealth}=await import("@/lib/client-api");const h=clientHealth();setHealth(h.ok?`Live engine healthy · v${h.version} · scoring, skills and retrieval checks passing · ${h.latencyMs} ms`:"Engine check reported a problem");});
   setExtended((screen as any).isExtended===true?"Extended display detected":(screen as any).isExtended===false?"Single display":"Unknown in this browser");
   (async()=>{
    const q=new URLSearchParams(location.search);

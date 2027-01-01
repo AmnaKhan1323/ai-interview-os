@@ -23,9 +23,19 @@ const securityHeaders = [
   {key: "Cross-Origin-Opener-Policy", value: "same-origin"},
   {key: "Cross-Origin-Resource-Policy", value: "same-origin"},
 ];
-export default {
-  reactStrictMode: true,
-  async headers() {
-    return [{source: "/:path*", headers: securityHeaders}];
-  },
-};
+const isPages = process.env.GITHUB_PAGES === "true";
+export default isPages
+  ? {
+      // Static copy for GitHub Pages; API logic runs client-side via
+      // lib/client-api.ts. Vercel deployment is unchanged.
+      reactStrictMode: true,
+      output: "export",
+      basePath: "/ai-interview-os",
+      images: { unoptimized: true },
+    }
+  : {
+      reactStrictMode: true,
+      async headers() {
+        return [{source: "/:path*", headers: securityHeaders}];
+      },
+    };

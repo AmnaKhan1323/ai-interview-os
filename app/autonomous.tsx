@@ -31,7 +31,7 @@ export default function Autonomous(){
   if(voice&&"speechSynthesis" in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(question));}
  },[phase,ri,qi,followUp]); // eslint-disable-line
  useEffect(()=>{if(phase!=="live")return;const t=setInterval(()=>setLeft(s=>{if(s<=1){clearInterval(t);submit(true);return 0;}return s-1;}),1000);return()=>clearInterval(t);},[phase,ri,qi,followUp,ans]); // eslint-disable-line
- async function score(a:string,q:string){try{const r=await fetch("/api/interview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"score",answer:a,question:q})});const d=await r.json();return d.score??0;}catch{return 0;}}
+ async function score(a:string,q:string){const {postInterview}=await import("@/lib/client-api");const d=await postInterview({action:"score",answer:a,question:q});return d.score??0;}
  async function submit(auto=false){if(busyRef.current||phase!=="live")return;busyRef.current=true;setBusy(true);
   const secs=Math.round((Date.now()-startedAt.current)/1000);const sc=await score(ans,question);
   const entry={q:question,a:ans,score:sc,secs};const nextCur=[...cur,entry];setAns("");
