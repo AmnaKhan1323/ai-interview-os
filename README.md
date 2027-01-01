@@ -1,6 +1,8 @@
 # AI Interview OS
 
 **Structured hiring, end to end — autonomous interview loops, custom company structures, rubric scoring, decision packets.**
+**🚀 Live:** [https://amnakhan1323.github.io/ai-interview-os/](https://amnakhan1323.github.io/ai-interview-os/) · Vercel: [https://ai-interview-os-amna.vercel.app](https://ai-interview-os-amna.vercel.app)
+
 Created by [Amna Khan](https://github.com/AmnaKhan1323) · [LinkedIn](https://www.linkedin.com/in/amna-khan-38843b204) · [Portfolio](https://amnakhan1323.github.io/Portfolio/)
 
 ## Platform
